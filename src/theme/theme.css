@@ -1,0 +1,214 @@
+/*
+ * Echo design tokens (spec section 5 bis).
+ *
+ * Raw values live in CSS custom properties so the three themes can swap them at runtime.
+ * They are exposed to Tailwind through `@theme inline` in src/index.css, which generates
+ * utilities such as `bg-surface`, `text-muted`, `text-one-way` or `min-h-touch`.
+ *
+ * Theme selection, by priority:
+ *   1. Explicit choice: <html data-theme="light" | "dark" | "contrast">
+ *   2. System: prefers-contrast: more, then prefers-color-scheme: dark
+ *   3. Default: light
+ */
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff2')
+    format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-700-normal.woff2')
+    format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-ext-400-normal.woff2')
+    format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-ext-700-normal.woff2')
+    format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+/*
+ * Values below come from the spec palette and the mockups in docs/design.
+ * Contrast ratios are measured against --echo-bg; *-tint surfaces keep their
+ * state color text above 4.5:1.
+ */
+
+/* Light theme (default) */
+:root {
+  color-scheme: light;
+
+  --echo-bg: #ffffff;
+  --echo-surface: #f4f5f9;
+  --echo-text: #14161f; /* 18:1 */
+  --echo-text-muted: #4a4f63; /* 8.1:1 */
+  --echo-primary: #3b34b8; /* 8.9:1 */
+  --echo-primary-tint: #ecebfa;
+  --echo-on-primary: #ffffff;
+  --echo-one-way: #a84a00; /* 5.8:1, I follow them, they do not follow back */
+  --echo-one-way-tint: #fbefe6;
+  --echo-mutual: #1f5fbf; /* 6.1:1 */
+  --echo-mutual-tint: #e8f0fb;
+  --echo-fan: #5a5f73; /* 6.3:1, they follow me, I do not follow back */
+  --echo-fan-tint: #eeeff3;
+  --echo-border: #767b8f; /* 4.2:1, form controls (WCAG 1.4.11) */
+  --echo-border-subtle: #d5d8e2; /* decorative: dividers, card outlines */
+  --echo-border-width: 2px;
+  --echo-focus: var(--echo-primary);
+}
+
+/* Dark theme: follows the system unless a theme is forced */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+
+    --echo-bg: #11131a;
+    --echo-surface: #1c1f2a;
+    --echo-text: #f2f3f7; /* 16.7:1 */
+    --echo-text-muted: #b4b8c7; /* 9.4:1 */
+    --echo-primary: #afa9ff; /* 8.8:1 */
+    --echo-primary-tint: #24223f;
+    --echo-on-primary: #11131a;
+    --echo-one-way: #ffb066; /* 10.3:1 */
+    --echo-one-way-tint: #2e2416;
+    --echo-mutual: #8ec1ff; /* 9.9:1 */
+    --echo-mutual-tint: #1a2638;
+    --echo-fan: #c2c6d3; /* 10.9:1 */
+    --echo-fan-tint: #252834;
+    --echo-border: #7d8296; /* 4.9:1 */
+    --echo-border-subtle: #2e3240;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --echo-bg: #11131a;
+  --echo-surface: #1c1f2a;
+  --echo-text: #f2f3f7;
+  --echo-text-muted: #b4b8c7;
+  --echo-primary: #afa9ff;
+  --echo-primary-tint: #24223f;
+  --echo-on-primary: #11131a;
+  --echo-one-way: #ffb066;
+  --echo-one-way-tint: #2e2416;
+  --echo-mutual: #8ec1ff;
+  --echo-mutual-tint: #1a2638;
+  --echo-fan: #c2c6d3;
+  --echo-fan-tint: #252834;
+  --echo-border: #7d8296;
+  --echo-border-subtle: #2e3240;
+}
+
+/*
+ * High-contrast theme (mockup "Résultats — contraste élevé"): white background,
+ * black text and borders, darker state colors (all >= 10:1), no tinted fills,
+ * thicker borders so every boundary stays visible.
+ */
+@media (prefers-contrast: more) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+
+    --echo-bg: #ffffff;
+    --echo-surface: #ffffff;
+    --echo-text: #000000; /* 21:1 */
+    --echo-text-muted: #000000; /* 21:1 */
+    --echo-primary: #1e0fa0; /* 12.9:1 */
+    --echo-primary-tint: #ffffff;
+    --echo-on-primary: #ffffff;
+    --echo-one-way: #6e2e00; /* 10.2:1 */
+    --echo-one-way-tint: #ffffff;
+    --echo-mutual: #0b3c8c; /* 10.3:1 */
+    --echo-mutual-tint: #ffffff;
+    --echo-fan: #2b2e3a; /* 13.5:1 */
+    --echo-fan-tint: #ffffff;
+    --echo-border: #000000;
+    --echo-border-subtle: #000000;
+    --echo-border-width: 3px;
+  }
+}
+
+:root[data-theme='contrast'] {
+  color-scheme: light;
+
+  --echo-bg: #ffffff;
+  --echo-surface: #ffffff;
+  --echo-text: #000000;
+  --echo-text-muted: #000000;
+  --echo-primary: #1e0fa0;
+  --echo-primary-tint: #ffffff;
+  --echo-on-primary: #ffffff;
+  --echo-one-way: #6e2e00;
+  --echo-one-way-tint: #ffffff;
+  --echo-mutual: #0b3c8c;
+  --echo-mutual-tint: #ffffff;
+  --echo-fan: #2b2e3a;
+  --echo-fan-tint: #ffffff;
+  --echo-border: #000000;
+  --echo-border-subtle: #000000;
+  --echo-border-width: 3px;
+}
+
+/* Windows forced colors: defer to system colors, keep focus and boundaries visible */
+@media (forced-colors: active) {
+  :root {
+    --echo-bg: Canvas;
+    --echo-surface: Canvas;
+    --echo-text: CanvasText;
+    --echo-text-muted: CanvasText;
+    --echo-primary: LinkText;
+    --echo-primary-tint: Canvas;
+    --echo-on-primary: Canvas;
+    --echo-one-way: CanvasText;
+    --echo-mutual: CanvasText;
+    --echo-fan: CanvasText;
+    --echo-one-way-tint: Canvas;
+    --echo-mutual-tint: Canvas;
+    --echo-fan-tint: Canvas;
+    --echo-border: CanvasText;
+    --echo-border-subtle: CanvasText;
+    --echo-focus: Highlight;
+  }
+}
+
+/* In-app "Text size" setting (normal, large, extra large); everything is sized in rem */
+:root[data-text-size='large'] {
+  font-size: 112.5%;
+}
+
+:root[data-text-size='x-large'] {
+  font-size: 125%;
+}

@@ -1,0 +1,9 @@
+dist/
+coverage/
+playwright-report/
+test-results/
+package-lock.json
+# Provided as-is, never reformatted
+tests/fixtures/
+scripts/generate_fixtures.py
+docs/technical-spec.md

@@ -1,0 +1,94 @@
+{
+  "relationships_following": [
+    {
+      "title": "mutual_003",
+      "string_list_data": [
+        {
+          "href": "https://www.instagram.com/_u/mutual_003",
+          "timestamp": 1700010800
+        }
+      ]
+    },
+    {
+      "title": "mutual_002",
+      "string_list_data": [
+        {
+          "href": "https://www.instagram.com/_u/mutual_002",
+          "timestamp": 1700007200
+        }
+      ]
+    },
+    {
+      "title": "mutual_004",
+      "string_list_data": [
+        {
+          "href": "https://www.instagram.com/_u/mutual_004",
+          "timestamp": 1700014400
+        }
+      ]
+    },
+    {
+      "title": "notback_003",
+      "string_list_data": [
+        {
+          "href": "https://www.instagram.com/_u/notback_003",
+          "timestamp": 1700032400
+        }
+      ]
+    },
+    {
+      "title": "mutual_005",
+      "string_list_data": [
+        {
+          "href": "https://www.instagram.com/_u/mutual_005",
+          "timestamp": 1700018000
+        }
+      ]
+    },
+    {
+      "title": "notback_001",
+      "string_list_data": [
+        {
+          "href": "https://www.instagram.com/_u/notback_001",
+          "timestamp": 1700025200
+        }
+      ]
+    },
+    {
+      "title": "mutual_000",
+      "string_list_data": [
+        {
+          "href": "https://www.instagram.com/_u/mutual_000",
+          "timestamp": 1700000000
+        }
+      ]
+    },
+    {
+      "title": "notback_000",
+      "string_list_data": [
+        {
+          "href": "https://www.instagram.com/_u/notback_000",
+          "timestamp": 1700021600
+        }
+      ]
+    },
+    {
+      "title": "mutual_001",
+      "string_list_data": [
+        {
+          "href": "https://www.instagram.com/_u/mutual_001",
+          "timestamp": 1700003600
+        }
+      ]
+    },
+    {
+      "title": "notback_002",
+      "string_list_data": [
+        {
+          "href": "https://www.instagram.com/_u/notback_002",
+          "timestamp": 1700028800
+        }
+      ]
+    }
+  ]
+}

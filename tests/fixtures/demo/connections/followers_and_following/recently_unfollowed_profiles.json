@@ -1,0 +1,56 @@
+[
+  {
+    "timestamp": 1700000000,
+    "media": [],
+    "label_values": [
+      {
+        "label": "URL",
+        "value": "https://linktr.ee/example"
+      },
+      {
+        "label": "Nom",
+        "value": "Jos\u00c3\u00a9 N\u00c3\u00ba\u00c3\u00b1ez"
+      },
+      {
+        "label": "Nom de profil",
+        "value": "gone_00"
+      }
+    ]
+  },
+  {
+    "timestamp": 1700000001,
+    "media": [],
+    "label_values": [
+      {
+        "label": "URL",
+        "value": ""
+      },
+      {
+        "label": "Nom",
+        "value": "Zo\u00c3\u00ab \u00f0\u009f\u008c\u00b8"
+      },
+      {
+        "label": "Nom de profil",
+        "value": "gone_01"
+      }
+    ]
+  },
+  {
+    "timestamp": 1700000002,
+    "media": [],
+    "label_values": [
+      {
+        "label": "URL",
+        "value": ""
+      },
+      {
+        "label": "Nom",
+        "value": ""
+      },
+      {
+        "label": "Nom de profil",
+        "value": "gone_02"
+      }
+    ]
+  }
+]

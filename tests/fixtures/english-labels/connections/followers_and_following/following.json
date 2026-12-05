@@ -1,0 +1,22 @@
+{
+  "relationships_following": [
+    {
+      "title": "alpha_user",
+      "string_list_data": [
+        {
+          "href": "https://www.instagram.com/_u/alpha_user",
+          "timestamp": 1700000000
+        }
+      ]
+    },
+    {
+      "title": "beta_user",
+      "string_list_data": [
+        {
+          "href": "https://www.instagram.com/_u/beta_user",
+          "timestamp": 1700000000
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "nominal": {
+    "mutuals": 6,
+    "notFollowingBack": 4,
+    "fans": 3,
+    "followers": 9,
+    "following": 10
+  },
+  "multi-file": {
+    "mutuals": 10,
+    "notFollowingBack": 5,
+    "fans": 7,
+    "followers": 17,
+    "following": 15
+  },
+  "demo": {
+    "mutuals": 420,
+    "notFollowingBack": 310,
+    "fans": 270,
+    "followers": 690,
+    "following": 730
+  },
+  "english-labels": {
+    "mutuals": 1,
+    "notFollowingBack": 1,
+    "fans": 0,
+    "followers": 1,
+    "following": 2
+  }
+}
