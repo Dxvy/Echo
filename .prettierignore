@@ -7,3 +7,4 @@ package-lock.json
 tests/fixtures/
 scripts/generate_fixtures.py
 docs/technical-spec.md
+.lighthouseci/

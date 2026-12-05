@@ -4,6 +4,11 @@
   "version": "0.0.0",
   "description": "Instagram follow-back analyzer that runs entirely in the browser.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Dxvy/Echo.git"
+  },
+  "homepage": "https://dxvy.github.io/Echo/",
   "type": "module",
   "engines": {
     "node": ">=22.12"
@@ -20,7 +25,17 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "size": "size-limit",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage"
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage",
+    "lighthouse": "npx --yes @lhci/cli@0.16.1 autorun",
+    "coverage:badge": "node scripts/coverage-badge.ts",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js}": [
+      "eslint --max-warnings 0 --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,css,html,yml,yaml}": "prettier --write"
   },
   "size-limit": [
     {
@@ -36,6 +51,9 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.2",
     "@size-limit/file": "^14.3.0",
@@ -54,7 +72,9 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.15.0",
+    "husky": "^9.1.7",
     "jsdom": "^29.1.1",
+    "lint-staged": "^17.6.3",
     "prettier": "^3.10.2",
     "size-limit": "^14.3.0",
     "tailwindcss": "^4.3.5",
