@@ -11,6 +11,7 @@ coverage/
 playwright-report/
 test-results/
 blob-report/
+.lighthouseci/
 playwright/.cache/
 
 # Real Instagram exports must never be committed
@@ -38,6 +39,5 @@ __pycache__/
 *.pyc
 
 # Documents initialization
-Document_technique.md
 docs/technical-spec.md
 

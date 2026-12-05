@@ -4,6 +4,8 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
+  // Served from https://dxvy.github.io/Echo/ on GitHub Pages
+  base: '/Echo/',
   plugins: [react(), tailwindcss()],
   build: {
     // Keep fonts as separate files: inlining them as base64 would bloat the JS/CSS

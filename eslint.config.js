@@ -12,7 +12,7 @@ export default defineConfig([
     'coverage',
     'playwright-report',
     'test-results',
-    'scripts',
+    '.lighthouseci',
     'tests/fixtures',
   ]),
   {
@@ -38,7 +38,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['*.config.ts', 'tests/e2e/**/*.ts'],
+    files: ['*.config.ts', 'tests/e2e/**/*.ts', 'scripts/**/*.ts'],
     languageOptions: { globals: globals.node },
   },
   {
@@ -59,7 +59,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['eslint.config.js'],
+    files: ['*.config.js'],
     extends: [js.configs.recommended],
     languageOptions: { globals: globals.node },
   },
