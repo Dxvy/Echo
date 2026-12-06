@@ -10,8 +10,21 @@ updates:
       prefix: chore
       prefix-development: chore
       include: scope
+    ignore:
+      # Node types must match the runtime in .nvmrc (current LTS): bump both together, by hand
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+      # TypeScript 7 (native port) is not supported by typescript-eslint yet (peer typescript < 6.1).
+      # Remove this rule once typescript-eslint accepts TypeScript 7.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
     groups:
-      # One PR for all minor/patch updates; majors stay separate so they can be reviewed one by one
+      # Vitest packages pin each other's exact version: always update them in one PR, majors included.
+      # @testing-library/jest-dom joins because its major versions track Vitest's.
+      # Listed first: a dependency goes to the first group that matches it.
+      vitest:
+        patterns: ['vitest', '@vitest/*', '@testing-library/jest-dom']
+      # One PR for all other minor/patch updates; other majors stay separate for one-by-one review
       npm-minor-patch:
         update-types: [minor, patch]
 
