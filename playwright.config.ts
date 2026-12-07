@@ -13,6 +13,8 @@ export default defineConfig({
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: BASE_URL,
+    // Specs assert the French copy (the app follows the browser language)
+    locale: 'fr-FR',
     trace: 'on-first-retry',
   },
   // Chromium covers Chrome/Android, WebKit covers Safari/iOS; each on desktop and mobile

@@ -1,9 +1,180 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { App } from './App.tsx';
+import { parseExport } from './core/parser.ts';
+import { useImportStore } from './store/importStore.ts';
+import { toErrorInfo } from './workers/runParse.ts';
+
+// jsdom has no Worker: run the real parser on the main thread instead
+vi.mock('./workers/parseInWorker.ts', () => ({
+  parseInWorker: async (files: File[]) => {
+    try {
+      return { ok: true, data: await parseExport(files) };
+    } catch (error) {
+      return { ok: false, error: toErrorInfo(error) };
+    }
+  },
+}));
+
+const zip = (name: string) =>
+  new File(
+    [readFileSync(join(import.meta.dirname, '../tests/fixtures/zips', `${name}.zip`))],
+    `${name}.zip`,
+    {
+      type: 'application/zip',
+    },
+  );
+
+const HOME_TITLE = 'Qui ne te suit pas en retour ?';
+
+async function upload(name: string) {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.upload(screen.getByTestId('file-input'), zip(name));
+  return user;
+}
+
+beforeEach(() => {
+  act(() => {
+    useImportStore.getState().reset();
+  });
+});
 
 describe('App', () => {
-  it('renders the app name as the main heading', () => {
+  it('starts on the home screen with the drop zone and the demo', () => {
     render(<App />);
-    expect(screen.getByRole('heading', { level: 1, name: 'Echo' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: HOME_TITLE })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Choisir un fichier' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Essayer avec des données de démo' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Voir le code source' })).toHaveAttribute(
+      'href',
+      'https://github.com/Dxvy/Echo',
+    );
+  });
+
+  it('imports a ZIP and shows the three counters, one-way first', async () => {
+    await upload('nominal');
+
+    const tabs = await screen.findAllByRole('tab');
+    expect(tabs.map((tab) => tab.textContent)).toEqual(['4Sens unique', '6Mutuels', '3Fans']);
+    expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('heading', { level: 1, name: "Résultats de l'analyse" })).toHaveFocus();
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Analyse terminée : 4 en sens unique, 6 mutuels, 3 fans.',
+    );
+  });
+
+  it('lists accounts with their date and a profile link opening in a new tab', async () => {
+    await upload('nominal');
+
+    const panel = await screen.findByRole('tabpanel');
+    expect(within(panel).getByText('4 comptes')).toBeInTheDocument();
+    const items = within(panel).getAllByRole('listitem');
+    expect(items).toHaveLength(4);
+    expect(items[0]).toHaveAttribute('aria-setsize', '4');
+
+    const [link] = within(panel).getAllByRole('link', {
+      name: /Ouvrir le profil de notback_\d{3} sur Instagram/,
+    });
+    expect(link).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^https:\/\/www\.instagram\.com\/notback_\d{3}$/),
+    );
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(within(panel).getAllByText('Suivi depuis novembre 2023').length).toBeGreaterThan(0);
+  });
+
+  it('switches tabs with a click and with the keyboard', async () => {
+    const user = await upload('nominal');
+    const [oneWay, mutuals, fans] = (await screen.findAllByRole('tab')) as [
+      HTMLElement,
+      HTMLElement,
+      HTMLElement,
+    ];
+
+    await user.click(fans);
+    expect(fans).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tabpanel')).toHaveAccessibleName('3Fans');
+    expect(screen.getByText('3 comptes')).toBeInTheDocument();
+
+    await user.keyboard('{ArrowRight}');
+    expect(oneWay).toHaveFocus();
+    expect(oneWay).toHaveAttribute('aria-selected', 'true');
+
+    await user.keyboard('{ArrowLeft}');
+    expect(fans).toHaveFocus();
+    await user.keyboard('{Home}');
+    expect(oneWay).toHaveFocus();
+    await user.keyboard('{End}');
+    expect(fans).toHaveFocus();
+    await user.keyboard('{ArrowUp}');
+    expect(mutuals).toHaveAttribute('aria-selected', 'true');
+    await user.keyboard('{ArrowDown}');
+    expect(fans).toHaveAttribute('aria-selected', 'true');
+    await user.keyboard('a');
+    expect(fans).toHaveAttribute('aria-selected', 'true');
+    expect(oneWay).toHaveAttribute('tabindex', '-1');
+  });
+
+  it('says so when a category is empty', async () => {
+    const user = await upload('english-labels');
+    await user.click(await screen.findByRole('tab', { name: '0Fans' }));
+    expect(screen.getByText('0 compte')).toBeInTheDocument();
+    expect(screen.getByText('Aucun compte dans cette catégorie.')).toBeInTheDocument();
+  });
+
+  it('explains how to fix an HTML export, then goes back home', async () => {
+    const user = await upload('html-export');
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Export au format HTML' }),
+    ).toHaveFocus();
+    expect(screen.getByRole('heading', { name: 'Pour corriger' })).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')).toHaveLength(3);
+    expect(screen.queryByRole('link', { name: 'Signale-le sur GitHub' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: "Retour à l'accueil" }));
+    expect(screen.getByRole('heading', { level: 1, name: HOME_TITLE })).toBeInTheDocument();
+  });
+
+  it('lets the user pick another file right from the error screen', async () => {
+    const user = await upload('missing-following');
+    expect(await screen.findByText(/Il manque following\.json\./)).toBeInTheDocument();
+
+    await user.upload(screen.getByTestId('file-input'), zip('nominal'));
+    expect(await screen.findAllByRole('tab')).toHaveLength(3);
+  });
+
+  it('opens the demo and returns home with a new import', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Essayer avec des données de démo' }));
+
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+      '310Sens unique',
+      '420Mutuels',
+      '270Fans',
+    ]);
+    expect(screen.getByText('Données de démo')).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')[0]).toHaveAttribute('aria-setsize', '310');
+
+    await user.click(
+      within(screen.getByRole('banner')).getByRole('button', { name: 'Nouvel import' }),
+    );
+    expect(screen.getByRole('heading', { level: 1, name: HOME_TITLE })).toBeInTheDocument();
+  });
+
+  it('shows the loading screen while the worker runs', () => {
+    act(() => {
+      useImportStore.setState({ phase: { status: 'loading', progress: 0.5 } });
+    });
+    render(<App />);
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '50');
+    expect(screen.getByRole('status')).toHaveTextContent('Analyse en cours…');
   });
 });
