@@ -20,3 +20,10 @@ export type WorkerMessage =
   | { type: 'error'; error: ImportErrorInfo };
 
 export type ParseOutcome = { ok: true; data: ParsedExport } | { ok: false; error: ImportErrorInfo };
+
+// The worker only accepts a well-formed request: a list of files, nothing else
+export function isParseRequest(data: unknown): data is ParseRequest {
+  if (typeof data !== 'object' || data === null || !('files' in data)) return false;
+  const { files } = data;
+  return Array.isArray(files) && files.every((file) => file instanceof File);
+}
