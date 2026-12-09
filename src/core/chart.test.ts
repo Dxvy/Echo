@@ -89,7 +89,7 @@ describe('buildChart', () => {
     expect(ys).toEqual([78, 94, 110]);
   });
 
-  it('shows every date for few exports and at most five for many', () => {
+  it('shows every date that fits, without overlaps, and always the latest', () => {
     expect(chart.ticks).toEqual([
       { x: 20, exportedAt: 0 },
       { x: 120, exportedAt: 50 },
@@ -99,7 +99,17 @@ describe('buildChart', () => {
       Array.from({ length: 12 }, (_, i) => point(i, i, i, i)),
       layout,
     );
-    expect(many.ticks.map((t) => t.exportedAt)).toEqual([0, 3, 6, 8, 11]);
+    // 12 exports 18 units apart: one date out of 4 fits (56 units), the last one replaces 8
+    expect(many.ticks.map((t) => t.exportedAt)).toEqual([0, 4, 11]);
+  });
+
+  it('skips a date too close to the previous one (exports a few days apart)', () => {
+    // Months 0, 1, 3, 5 on a 200-unit axis: 0 and 1 are 40 units apart
+    const close = buildChart(
+      [point(0, 1, 1, 1), point(1, 1, 1, 1), point(3, 1, 1, 1), point(5, 1, 1, 1)],
+      layout,
+    );
+    expect(close.ticks.map((t) => t.exportedAt)).toEqual([0, 3, 5]);
   });
 
   it('copes with an empty chart and all-zero values', () => {
