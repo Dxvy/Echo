@@ -12,6 +12,8 @@ export default defineConfig({
   build: {
     // Keep fonts as separate files: inlining them as base64 would bloat the JS/CSS
     assetsInlineLimit: 0,
+    // dist/.vite/manifest.json: lets size-limit tell the initial chunks from lazy ones
+    manifest: true,
   },
   test: {
     globals: true,

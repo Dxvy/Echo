@@ -75,6 +75,20 @@
     "accounts_one": "{{count, number}} account",
     "accounts_other": "{{count, number}} accounts",
     "empty": "No account in this category.",
+    "emptyWhitelist": "No account of this category is in your whitelist.",
+    "noMatch": "No account matches “{{query}}”.",
+    "hiddenByWhitelist_one": "{{count, number}} hidden by the whitelist",
+    "hiddenByWhitelist_other": "{{count, number}} hidden by the whitelist",
+    "search": {
+      "label": "Search an account",
+      "placeholder": "Search an account"
+    },
+    "sort": {
+      "label": "Sort accounts",
+      "oldest": "Oldest first",
+      "newest": "Newest first",
+      "alphabetical": "A to Z"
+    },
     "columnAccount": "Account",
     "columnSince": "Followed since",
     "columnActions": "Actions",
@@ -94,6 +108,14 @@
         "label": "Fans",
         "description": "They follow you, you don't follow them"
       }
+    }
+  },
+  "whitelist": {
+    "toggle": "Whitelist {{username}}",
+    "filter": {
+      "all": "Whitelist: show all",
+      "hide": "Whitelist: hidden",
+      "only": "Whitelist: only"
     }
   }
 }

@@ -28,8 +28,9 @@ Portfolio-grade project: architecture, tests and CI must look professional. Full
 ## Stack
 
 React, Vite, TypeScript, Tailwind, JSZip, Dexie, Zustand,
-@tanstack/react-virtual, Recharts, react-i18next, vite-plugin-pwa,
+@tanstack/react-virtual, react-i18next, vite-plugin-pwa,
 Vitest, Testing Library, Playwright, ESLint, Prettier, Husky, commitlint.
+Charts are home-made SVG (no chart library) to stay within the bundle budgets.
 
 ## Commands
 
