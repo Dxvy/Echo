@@ -3,7 +3,9 @@
     "name": "Echo",
     "demoData": "Demo data",
     "disclaimer": "Independent project, not affiliated with Instagram or Meta.",
-    "exportOf": "Export from {{date}}"
+    "exportOf": "Export from {{date}}",
+    "settings": "Settings",
+    "switchLanguage": "Switch to English"
   },
   "home": {
     "title": "Who doesn't follow you back?",
@@ -71,7 +73,8 @@
     "UNEXPECTED": {
       "title": "Something unexpected happened",
       "body": "Try again with the same file. If the problem persists, report it."
-    }
+    },
+    "reviewTutorial": "See the tutorial again"
   },
   "results": {
     "title": "Analysis results",
@@ -120,7 +123,10 @@
     "exportCsv": "Export CSV",
     "csvDone_one": "CSV file downloaded: {{count, number}} account.",
     "csvDone_other": "CSV file downloaded: {{count, number}} accounts.",
-    "actions": "Actions on the results"
+    "actions": "Actions on the results",
+    "stale_one": "Your latest export is <strong>{{count, number}} day</strong> old. Export again to see who unfollowed you since.",
+    "stale_other": "Your latest export is <strong>{{count, number}} days</strong> old. Export again to see who unfollowed you since.",
+    "staleAction": "See the tutorial"
   },
   "whitelist": {
     "toggle": "Whitelist {{username}}",
@@ -182,5 +188,56 @@
   "stats": {
     "reciprocity": "Reciprocity rate",
     "reciprocityDetail": "{{mutuals, number}} mutuals out of {{following, number}} following"
+  },
+  "tutorial": {
+    "title": "Get your export in 4 steps",
+    "dialogTitle": "Export tutorial",
+    "close": "Close the tutorial",
+    "step1": "Open Instagram's Accounts Center, then “Your information and permissions”.",
+    "step2": "Choose “Export your information”, then “Export to device”.",
+    "step3": "Select only <strong>Followers and following</strong>, format <strong>JSON</strong>, date range <strong>All time</strong>.",
+    "step4": "Download the ZIP you receive by email and drop it into Echo.",
+    "imageAlt1": "Instagram Accounts Center, “Your information and permissions” section",
+    "imageAlt2": "“Export to device” button",
+    "imageAlt3": "“Followers and following” selected, JSON format",
+    "imageAlt4": "Instagram email with the link to download the ZIP",
+    "open": "Open Instagram's export page",
+    "openLabel": "Open Instagram's export page (new tab)",
+    "note": "Instagram sometimes renames its menus: if a label differs, look for the closest step."
+  },
+  "settings": {
+    "title": "Settings",
+    "close": "Close the settings",
+    "theme": "Theme",
+    "themes": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark",
+      "contrast": "High contrast"
+    },
+    "textSize": "Text size",
+    "textSizes": {
+      "normal": "Normal",
+      "large": "Large",
+      "x-large": "Extra large"
+    },
+    "language": "Language",
+    "languages": {
+      "system": "Browser language",
+      "fr": "Français",
+      "en": "English"
+    },
+    "data": "My data",
+    "dataCount_one": "{{count, number}} export saved on this device",
+    "dataCount_other": "{{count, number}} exports saved on this device",
+    "persisted": "storage protected from automatic deletion.",
+    "notPersisted": "the browser may delete this data when space runs low: remember to back up.",
+    "backup": "Back up the history (.json)",
+    "restore": "Restore a backup",
+    "clearAll": "Clear everything from this device",
+    "about": "About",
+    "privacy": "Privacy: what Echo reads and does not read",
+    "sourceCode": "Source code on GitHub",
+    "version": "Version {{version}} · MIT license"
   }
 }

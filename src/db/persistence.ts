@@ -14,3 +14,15 @@ export async function requestPersistentStorage(): Promise<boolean> {
     return false;
   }
 }
+
+/** Whether the browser already protects our data from eviction; false when unknown */
+export async function isStoragePersisted(): Promise<boolean> {
+  if (typeof navigator === 'undefined' || !('storage' in navigator)) return false;
+  const { storage } = navigator;
+  if (typeof storage.persisted !== 'function') return false;
+  try {
+    return await storage.persisted();
+  } catch {
+    return false;
+  }
+}

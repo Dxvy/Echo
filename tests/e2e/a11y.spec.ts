@@ -23,6 +23,15 @@ const SCREENS: Record<string, (page: Page) => Promise<void>> = {
     await page.getByRole('button', { name: 'Historique' }).locator('visible=true').click();
     await expect(page.getByRole('dialog', { name: 'Historique' })).toBeVisible();
   },
+  settings: async (page) => {
+    await page.getByRole('button', { name: 'Réglages' }).click();
+    await expect(page.getByRole('dialog', { name: 'Réglages' })).toBeVisible();
+  },
+  tutorial: async (page) => {
+    await importZip(page, 'html-export');
+    await page.getByRole('button', { name: 'Revoir le tutoriel' }).click();
+    await expect(page.getByRole('dialog', { name: "Tutoriel d'export" })).toBeVisible();
+  },
   error: async (page) => {
     await importZip(page, 'html-export');
     await expect(

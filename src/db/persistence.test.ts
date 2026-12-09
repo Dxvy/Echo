@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { requestPersistentStorage } from './persistence.ts';
+import { isStoragePersisted, requestPersistentStorage } from './persistence.ts';
 
 const stubStorage = (storage: Partial<StorageManager> | undefined) => {
   vi.stubGlobal('navigator', storage === undefined ? {} : { storage });
@@ -39,5 +39,23 @@ describe('requestPersistentStorage', () => {
       persist: () => Promise.resolve(true),
     });
     expect(await requestPersistentStorage()).toBe(false);
+  });
+});
+
+describe('isStoragePersisted', () => {
+  it('reports whether the data is protected', async () => {
+    stubStorage({ persisted: () => Promise.resolve(true) });
+    expect(await isStoragePersisted()).toBe(true);
+    stubStorage({ persisted: () => Promise.resolve(false) });
+    expect(await isStoragePersisted()).toBe(false);
+  });
+
+  it('answers false where the API is missing or fails', async () => {
+    stubStorage(undefined);
+    expect(await isStoragePersisted()).toBe(false);
+    stubStorage({});
+    expect(await isStoragePersisted()).toBe(false);
+    stubStorage({ persisted: () => Promise.reject(new Error('denied')) });
+    expect(await isStoragePersisted()).toBe(false);
   });
 });

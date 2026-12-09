@@ -254,3 +254,43 @@ describe('ResultsScreen reciprocity', () => {
     );
   });
 });
+
+describe('ResultsScreen stale export banner', () => {
+  const day = 86_400_000;
+  const renderWith = (props: { exportedAt?: number; isDemo?: boolean }) => {
+    act(() => {
+      useWhitelistStore.setState({ usernames: new Set() });
+    });
+    render(
+      <ResultsScreen
+        comparison={comparison}
+        isDemo={props.isDemo ?? false}
+        exportedAt={props.exportedAt}
+        onNewImport={vi.fn()}
+      />,
+    );
+  };
+
+  it('suggests a new export when the shown one is older than 30 days', async () => {
+    renderWith({ exportedAt: Date.now() - 34 * day - 1000 });
+    expect(
+      screen.getByText(
+        (_, element) =>
+          element?.tagName === 'P' &&
+          element.textContent ===
+            "Ton dernier export date de 34 jours. Refais-en un pour voir qui s'est désabonné depuis.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText('34 jours').tagName).toBe('STRONG');
+
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Voir le tutoriel' }));
+    expect(screen.getByRole('dialog', { name: "Tutoriel d'export" })).toBeInTheDocument();
+  });
+
+  it('stays hidden for a recent export, an undated one and the demo', () => {
+    renderWith({ exportedAt: Date.now() - 10 * day });
+    renderWith({});
+    renderWith({ exportedAt: Date.now() - 400 * day, isDemo: true });
+    expect(screen.queryByRole('button', { name: 'Voir le tutoriel' })).not.toBeInTheDocument();
+  });
+});

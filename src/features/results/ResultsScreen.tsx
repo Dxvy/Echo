@@ -1,10 +1,11 @@
 import { lazy, Suspense, useDeferredValue, useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { BrandHeader } from '../../components/BrandHeader.tsx';
 import { buttonClass } from '../../components/button.ts';
 import { downloadFile } from '../../components/download.ts';
 import { Icon, type IconName } from '../../components/Icon.tsx';
 import { ReciprocityCard } from '../../components/ReciprocityCard.tsx';
+import { SettingsButton } from '../../components/SettingsButton.tsx';
 import { useFocusOnMount } from '../../components/useFocusOnMount.ts';
 import {
   filterAccounts,
@@ -13,8 +14,10 @@ import {
   type WhitelistFilter,
 } from '../../core/filter.ts';
 import { csvFileName, toCsv } from '../../core/csv.ts';
+import { daysSince, isStale } from '../../core/settings.ts';
 import type { Comparison } from '../../core/types.ts';
 import { useWhitelistStore } from '../../store/whitelistStore.ts';
+import { TutorialSheet } from '../import/Tutorial.tsx';
 import { AccountList } from './AccountList.tsx';
 import { CounterTabs } from './CounterTabs.tsx';
 import { ResultsToolbar } from './ResultsToolbar.tsx';
@@ -75,6 +78,14 @@ export function ResultsScreen({ comparison, isDemo, exportedAt, onNewImport }: R
   else if (whitelistFilter === 'only') emptyMessage = t('results.emptyWhitelist');
 
   const [csvMessage, setCsvMessage] = useState('');
+  const [tutorialOpen, setTutorialOpen] = useState(false);
+  // Read once: the banner does not need to update while the screen is open
+  const [now] = useState(() => Date.now());
+  // Older than 30 days: suggest a new export (never for the demo)
+  const staleDays =
+    !isDemo && exportedAt !== undefined && isStale(exportedAt, now)
+      ? daysSince(exportedAt, now)
+      : undefined;
   // Exactly what is on screen: current tab, search, whitelist filter and sort order
   const exportCsv = () => {
     const blob = new Blob([toCsv(accounts)], { type: 'text/csv;charset=utf-8' });
@@ -128,19 +139,22 @@ export function ResultsScreen({ comparison, isDemo, exportedAt, onNewImport }: R
       <BrandHeader
         {...(subtitle ? { subtitle } : {})}
         actions={
-          // Wrapped: the buttons' own display class would override `hidden`
-          <div className="hidden gap-3 lg:flex">
-            {actions.map((action) => (
-              <button
-                key={action.key}
-                type="button"
-                className={buttonClass(action.primary ? 'primary' : 'quiet')}
-                onClick={action.onClick}
-              >
-                <Icon name={action.icon} className="size-5" />
-                {action.label}
-              </button>
-            ))}
+          <div className="flex gap-3">
+            {/* Wrapped: the buttons' own display class would override `hidden` */}
+            <div className="hidden gap-3 lg:flex">
+              {actions.map((action) => (
+                <button
+                  key={action.key}
+                  type="button"
+                  className={buttonClass(action.primary ? 'primary' : 'quiet')}
+                  onClick={action.onClick}
+                >
+                  <Icon name={action.icon} className="size-5" />
+                  {action.label}
+                </button>
+              ))}
+            </div>
+            <SettingsButton />
           </div>
         }
       />
@@ -149,6 +163,30 @@ export function ResultsScreen({ comparison, isDemo, exportedAt, onNewImport }: R
         <h1 ref={heading} tabIndex={-1} className="sr-only">
           {t('results.title')}
         </h1>
+
+        {staleDays !== undefined ? (
+          <div className="mb-4 flex flex-col gap-3 rounded-card border-(length:--border-width) border-one-way bg-one-way-tint p-4 sm:flex-row sm:items-center lg:col-span-2 lg:mb-0">
+            <div className="flex grow items-start gap-3">
+              <Icon name="clock" className="mt-0.5 size-6 shrink-0 text-one-way" />
+              <p>
+                <Trans
+                  i18nKey="results.stale"
+                  count={staleDays}
+                  components={{ strong: <strong /> }}
+                />
+              </p>
+            </div>
+            <button
+              type="button"
+              className={buttonClass('quiet', 'shrink-0 border-one-way text-one-way')}
+              onClick={() => {
+                setTutorialOpen(true);
+              }}
+            >
+              {t('results.staleAction')}
+            </button>
+          </div>
+        ) : null}
 
         <div className="flex flex-col gap-4">
           <CounterTabs counts={counts} active={tab} onChange={setTab} />
@@ -196,10 +234,11 @@ export function ResultsScreen({ comparison, isDemo, exportedAt, onNewImport }: R
         </section>
       </main>
 
-      {/* Mobile action bar: icon above the label, as in the mockups */}
+      {/* Mobile action bar: icon above the label, as in the mockups. Above the sticky search
+          bar (z-10), which would otherwise cover it on short screens */}
       <nav
         aria-label={t('results.actions')}
-        className={`fixed inset-x-0 bottom-0 grid border-t border-border-subtle bg-surface px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] lg:hidden ${
+        className={`fixed inset-x-0 bottom-0 z-20 grid border-t border-border-subtle bg-surface px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] lg:hidden ${
           actions.length === 3 ? 'grid-cols-3' : 'grid-cols-2'
         }`}
       >
@@ -221,6 +260,13 @@ export function ResultsScreen({ comparison, isDemo, exportedAt, onNewImport }: R
         {csvMessage}
       </p>
 
+      {tutorialOpen ? (
+        <TutorialSheet
+          onClose={() => {
+            setTutorialOpen(false);
+          }}
+        />
+      ) : null}
       <Suspense fallback={null}>
         {historyOpen ? (
           <HistoryPanel

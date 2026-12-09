@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { buttonClass } from '../../components/button.ts';
 import { FilePickerButton } from '../../components/FilePickerButton.tsx';
@@ -5,6 +6,7 @@ import { Icon } from '../../components/Icon.tsx';
 import { useFocusOnMount } from '../../components/useFocusOnMount.ts';
 import { REPORT_FORMAT_URL } from '../../config.ts';
 import type { ImportErrorInfo } from '../../workers/protocol.ts';
+import { TutorialSheet } from './Tutorial.tsx';
 
 interface ErrorScreenProps {
   error: ImportErrorInfo;
@@ -16,6 +18,7 @@ interface ErrorScreenProps {
 export function ErrorScreen({ error, onFiles, onHome }: ErrorScreenProps) {
   const { t, i18n } = useTranslation();
   const heading = useFocusOnMount<HTMLHeadingElement>();
+  const [tutorialOpen, setTutorialOpen] = useState(false);
   const { code } = error;
 
   const files = new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(
@@ -58,13 +61,29 @@ export function ErrorScreen({ error, onFiles, onHome }: ErrorScreenProps) {
       ) : null}
 
       <div className="flex flex-col gap-3">
-        <FilePickerButton onFiles={onFiles} className="w-full">
+        <button
+          type="button"
+          className={buttonClass('primary', 'w-full')}
+          onClick={() => {
+            setTutorialOpen(true);
+          }}
+        >
+          {t('error.reviewTutorial')}
+        </button>
+        <FilePickerButton onFiles={onFiles} variant="secondary" className="w-full">
           {t('error.chooseAnother')}
         </FilePickerButton>
-        <button type="button" className={buttonClass('secondary', 'w-full')} onClick={onHome}>
+        <button type="button" className={buttonClass('quiet', 'w-full')} onClick={onHome}>
           {t('error.backHome')}
         </button>
       </div>
+      {tutorialOpen ? (
+        <TutorialSheet
+          onClose={() => {
+            setTutorialOpen(false);
+          }}
+        />
+      ) : null}
     </main>
   );
 }
