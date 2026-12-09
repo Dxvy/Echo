@@ -4,10 +4,13 @@ import { BrandHeader } from '../../components/BrandHeader.tsx';
 import { buttonClass } from '../../components/button.ts';
 import { FilePickerButton } from '../../components/FilePickerButton.tsx';
 import { Icon } from '../../components/Icon.tsx';
+import { LanguageToggle } from '../../components/LanguageToggle.tsx';
+import { SettingsButton } from '../../components/SettingsButton.tsx';
 import { useFocusOnMount } from '../../components/useFocusOnMount.ts';
 import { SOURCE_CODE_URL } from '../../config.ts';
 import type { RestoreOutcome } from '../../store/historyStore.ts';
 import { DropZone } from './DropZone.tsx';
+import { Tutorial } from './Tutorial.tsx';
 
 interface HomeScreenProps {
   onFiles: (files: File[]) => void;
@@ -38,7 +41,14 @@ export function HomeScreen({
 
   return (
     <>
-      <BrandHeader />
+      <BrandHeader
+        actions={
+          <div className="flex gap-2">
+            <LanguageToggle />
+            <SettingsButton />
+          </div>
+        }
+      />
       <main className="mx-auto flex max-w-xl flex-col gap-6 px-4 pt-8 pb-12">
         <div className="flex flex-col gap-3">
           <h1 className="text-3xl font-bold">{t('home.title')}</h1>
@@ -96,6 +106,8 @@ export function HomeScreen({
             </a>
           </span>
         </p>
+
+        <Tutorial />
       </main>
       <footer className="px-4 pb-8 text-center text-sm text-muted">{t('app.disclaimer')}</footer>
     </>

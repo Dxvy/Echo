@@ -1,17 +1,23 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
+import type { i18n as I18n } from 'i18next';
 import { afterEach, beforeAll } from 'vitest';
 
 // Component tests assert the French copy, whatever the machine locale.
 // Pure tests (src/core, workers, store) run in the node environment, without i18n or a DOM.
+let i18n: I18n | undefined;
+
 beforeAll(async () => {
   if (typeof document === 'undefined') return;
-  const { default: i18n } = await import('../i18n/index.ts');
+  i18n = (await import('../i18n/index.ts')).default;
   await i18n.changeLanguage('fr');
 });
 
-afterEach(() => {
-  if (typeof document !== 'undefined') cleanup();
+afterEach(async () => {
+  if (typeof document === 'undefined') return;
+  cleanup();
+  // A test may switch the language (settings, "clear everything"): restore it for the next one
+  if (i18n && i18n.language !== 'fr') await i18n.changeLanguage('fr');
 });
 
 // jsdom implements neither modal dialogs nor blob URLs: minimal stand-ins with the same

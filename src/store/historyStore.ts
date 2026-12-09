@@ -16,6 +16,7 @@ import {
   type RestoreResult,
 } from '../db/snapshotRepository.ts';
 import { useImportStore } from './importStore.ts';
+import { useSettingsStore } from './settingsStore.ts';
 import { useWhitelistStore } from './whitelistStore.ts';
 
 export type RestoreOutcome =
@@ -54,6 +55,7 @@ export const useHistoryStore = create<HistoryStore>()((set, get) => ({
     await clearAllData();
     set({ snapshots: [] });
     useWhitelistStore.setState({ usernames: new Set() });
+    useSettingsStore.getState().reset();
     useImportStore.getState().reset();
   },
 

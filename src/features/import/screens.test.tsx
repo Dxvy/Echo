@@ -1,4 +1,5 @@
 import { createEvent, fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { DropZone } from './DropZone.tsx';
 import { ErrorScreen } from './ErrorScreen.tsx';
 import { LoadingScreen } from './LoadingScreen.tsx';
@@ -85,6 +86,12 @@ describe('LoadingScreen while saving', () => {
 describe('ErrorScreen', () => {
   const renderError = (error: ImportErrorInfo) =>
     render(<ErrorScreen error={error} onFiles={vi.fn()} onHome={vi.fn()} />);
+
+  it('offers to see the export tutorial again', async () => {
+    renderError({ code: 'HTML_EXPORT', missing: [] });
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Revoir le tutoriel' }));
+    expect(screen.getByRole('dialog', { name: "Tutoriel d'export" })).toBeInTheDocument();
+  });
 
   it('names every missing file', () => {
     renderError({ code: 'MISSING_FILE', missing: ['followers', 'following'] });

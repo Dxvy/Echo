@@ -3,7 +3,9 @@
     "name": "Echo",
     "demoData": "Données de démo",
     "disclaimer": "Projet indépendant, non affilié à Instagram ni à Meta.",
-    "exportOf": "Export du {{date}}"
+    "exportOf": "Export du {{date}}",
+    "settings": "Réglages",
+    "switchLanguage": "Passer en français"
   },
   "home": {
     "title": "Qui ne te suit pas en retour ?",
@@ -71,7 +73,8 @@
     "UNEXPECTED": {
       "title": "Une erreur inattendue est survenue",
       "body": "Réessaie avec le même fichier. Si le problème persiste, signale-le."
-    }
+    },
+    "reviewTutorial": "Revoir le tutoriel"
   },
   "results": {
     "title": "Résultats de l'analyse",
@@ -120,7 +123,10 @@
     "exportCsv": "Exporter CSV",
     "csvDone_one": "Fichier CSV téléchargé : {{count, number}} compte.",
     "csvDone_other": "Fichier CSV téléchargé : {{count, number}} comptes.",
-    "actions": "Actions sur les résultats"
+    "actions": "Actions sur les résultats",
+    "stale_one": "Ton dernier export date de <strong>{{count, number}} jour</strong>. Refais-en un pour voir qui s'est désabonné depuis.",
+    "stale_other": "Ton dernier export date de <strong>{{count, number}} jours</strong>. Refais-en un pour voir qui s'est désabonné depuis.",
+    "staleAction": "Voir le tutoriel"
   },
   "whitelist": {
     "toggle": "Mettre {{username}} en liste blanche",
@@ -182,5 +188,56 @@
   "stats": {
     "reciprocity": "Taux de réciprocité",
     "reciprocityDetail": "{{mutuals, number}} mutuels sur {{following, number}} abonnements"
+  },
+  "tutorial": {
+    "title": "Obtenir ton export en 4 étapes",
+    "dialogTitle": "Tutoriel d'export",
+    "close": "Fermer le tutoriel",
+    "step1": "Ouvre l'Espace Comptes d'Instagram, puis « Vos informations et autorisations ».",
+    "step2": "Choisis « Exporter vos informations », puis « Exporter sur l'appareil ».",
+    "step3": "Sélectionne seulement <strong>Followers et following</strong>, format <strong>JSON</strong>, période <strong>Depuis toujours</strong>.",
+    "step4": "Télécharge le ZIP reçu par e-mail et dépose-le dans Echo.",
+    "imageAlt1": "Espace Comptes d'Instagram, rubrique « Vos informations et autorisations »",
+    "imageAlt2": "Bouton « Exporter sur l'appareil »",
+    "imageAlt3": "Sélection de « Followers et following » au format JSON",
+    "imageAlt4": "E-mail d'Instagram avec le lien de téléchargement du ZIP",
+    "open": "Ouvrir la page d'export Instagram",
+    "openLabel": "Ouvrir la page d'export Instagram (nouvel onglet)",
+    "note": "Les menus d'Instagram changent parfois de nom : si un libellé diffère, cherche l'étape la plus proche."
+  },
+  "settings": {
+    "title": "Réglages",
+    "close": "Fermer les réglages",
+    "theme": "Thème",
+    "themes": {
+      "system": "Système",
+      "light": "Clair",
+      "dark": "Sombre",
+      "contrast": "Contraste élevé"
+    },
+    "textSize": "Taille du texte",
+    "textSizes": {
+      "normal": "Normal",
+      "large": "Grand",
+      "x-large": "Très grand"
+    },
+    "language": "Langue",
+    "languages": {
+      "system": "Langue du navigateur",
+      "fr": "Français",
+      "en": "English"
+    },
+    "data": "Mes données",
+    "dataCount_one": "{{count, number}} export enregistré sur cet appareil",
+    "dataCount_other": "{{count, number}} exports enregistrés sur cet appareil",
+    "persisted": "stockage protégé contre l'effacement automatique.",
+    "notPersisted": "le navigateur peut effacer ces données s'il manque de place : pense à sauvegarder.",
+    "backup": "Sauvegarder l'historique (.json)",
+    "restore": "Restaurer une sauvegarde",
+    "clearAll": "Tout effacer de cet appareil",
+    "about": "À propos",
+    "privacy": "Confidentialité : ce qu'Echo lit et ne lit pas",
+    "sourceCode": "Code source sur GitHub",
+    "version": "Version {{version}} · licence MIT"
   }
 }

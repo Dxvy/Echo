@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { buttonClass } from '../../components/button.ts';
 import { ConfirmButton } from '../../components/ConfirmButton.tsx';
 import { downloadFile } from '../../components/download.ts';
 import { FilePickerButton } from '../../components/FilePickerButton.tsx';
 import { Icon } from '../../components/Icon.tsx';
+import { Sheet } from '../../components/Sheet.tsx';
 import { ReciprocityCard } from '../../components/ReciprocityCard.tsx';
 import { compare } from '../../core/compare.ts';
 import { diffSnapshots } from '../../core/diff.ts';
@@ -20,13 +21,10 @@ interface HistoryPanelProps {
 
 type DiffView = 'lost' | 'new';
 
-const TITLE_ID = 'history-title';
-
-// Opens over the results without leaving them (native modal dialog: focus trap, Escape closes).
+// Opens over the results without leaving them, in a Sheet (native modal dialog).
 // Loaded on demand with React.lazy: none of this code is in the initial bundle.
 export function HistoryPanel({ onClose }: HistoryPanelProps) {
   const { t, i18n } = useTranslation();
-  const dialog = useRef<HTMLDialogElement>(null);
   const { snapshots, failed, load, remove, clearAll, createBackupFile, restore } =
     useHistoryStore();
 
@@ -36,12 +34,7 @@ export function HistoryPanel({ onClose }: HistoryPanelProps) {
   const [message, setMessage] = useState('');
 
   useEffect(() => {
-    const element = dialog.current;
-    if (element && !element.open) element.showModal();
     void load();
-    return () => {
-      element?.close();
-    };
   }, [load]);
 
   const dateFormat = useMemo(
@@ -67,10 +60,6 @@ export function HistoryPanel({ onClose }: HistoryPanelProps) {
     [before, after],
   );
 
-  const close = () => {
-    dialog.current?.close();
-  };
-
   const backup = async () => {
     const { name, blob } = await createBackupFile();
     downloadFile(blob, name);
@@ -90,177 +79,148 @@ export function HistoryPanel({ onClose }: HistoryPanelProps) {
   const points = useMemo(() => evolution(list), [list]);
 
   return (
-    <dialog
-      ref={dialog}
-      aria-labelledby={TITLE_ID}
-      onClose={onClose}
-      // A click on the backdrop (the dialog element itself, outside its content) closes it
-      onClick={(event) => {
-        if (event.target === event.currentTarget) close();
-      }}
-      className="m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-[1.5rem] bg-bg p-0 text-text backdrop:bg-black/60 lg:mt-0 lg:ml-auto lg:h-dvh lg:max-h-none lg:w-[32rem] lg:rounded-none"
-    >
-      <div className="flex flex-col gap-6 px-4 pt-4 pb-8 lg:px-6">
-        <div className="flex items-center justify-between gap-4">
-          <h2 id={TITLE_ID} className="text-3xl font-bold">
-            {t('history.title')}
-          </h2>
-          <button
-            type="button"
-            aria-label={t('history.close')}
-            onClick={close}
-            className="flex size-touch items-center justify-center rounded-control bg-surface hover:bg-fan-tint"
-          >
-            <Icon name="close" />
-          </button>
-        </div>
+    <Sheet title={t('history.title')} closeLabel={t('history.close')} onClose={onClose}>
+      {snapshots === undefined ? <p className="text-muted">{t('history.loading')}</p> : null}
+      {failed ? <p className="text-muted">{t('history.storageError')}</p> : null}
 
-        {snapshots === undefined ? <p className="text-muted">{t('history.loading')}</p> : null}
-        {failed ? <p className="text-muted">{t('history.storageError')}</p> : null}
+      {snapshots !== undefined && list.length < 2 ? (
+        <p className="rounded-card bg-surface p-4">{t('history.needTwo')}</p>
+      ) : null}
 
-        {snapshots !== undefined && list.length < 2 ? (
-          <p className="rounded-card bg-surface p-4">{t('history.needTwo')}</p>
-        ) : null}
+      {list.length >= 2 ? (
+        <section className="flex flex-col gap-4">
+          <div className="grid grid-cols-2 gap-3">
+            <SnapshotSelect
+              label={t('history.before')}
+              snapshots={list}
+              value={before?.id}
+              onChange={setBeforeId}
+              format={optionLabel}
+            />
+            <SnapshotSelect
+              label={t('history.after')}
+              snapshots={list}
+              value={after?.id}
+              onChange={setAfterId}
+              format={optionLabel}
+            />
+          </div>
 
-        {list.length >= 2 ? (
-          <section className="flex flex-col gap-4">
+          {diff ? (
             <div className="grid grid-cols-2 gap-3">
-              <SnapshotSelect
-                label={t('history.before')}
-                snapshots={list}
-                value={before?.id}
-                onChange={setBeforeId}
-                format={optionLabel}
+              <DiffCard
+                icon="plus"
+                label={t('history.newFollowers')}
+                count={diff.newFollowers.length}
+                pressed={view === 'new'}
+                tone="mutual"
+                onClick={() => {
+                  setView('new');
+                }}
               />
-              <SnapshotSelect
-                label={t('history.after')}
-                snapshots={list}
-                value={after?.id}
-                onChange={setAfterId}
-                format={optionLabel}
+              <DiffCard
+                icon="minus"
+                label={t('history.lostFollowers')}
+                count={diff.lostFollowers.length}
+                pressed={view === 'lost'}
+                tone="one-way"
+                onClick={() => {
+                  setView('lost');
+                }}
               />
             </div>
+          ) : null}
 
-            {diff ? (
-              <div className="grid grid-cols-2 gap-3">
-                <DiffCard
-                  icon="plus"
-                  label={t('history.newFollowers')}
-                  count={diff.newFollowers.length}
-                  pressed={view === 'new'}
-                  tone="mutual"
-                  onClick={() => {
-                    setView('new');
-                  }}
-                />
-                <DiffCard
-                  icon="minus"
-                  label={t('history.lostFollowers')}
-                  count={diff.lostFollowers.length}
-                  pressed={view === 'lost'}
-                  tone="one-way"
-                  onClick={() => {
-                    setView('lost');
-                  }}
-                />
-              </div>
-            ) : null}
+          <EvolutionChart points={points} />
+          {after ? (
+            <ReciprocityCard comparison={compare(after.followers, after.following)} />
+          ) : null}
 
-            <EvolutionChart points={points} />
-            {after ? (
-              <ReciprocityCard comparison={compare(after.followers, after.following)} />
-            ) : null}
-
-            {diff ? (
-              <>
-                <h3 className="text-xl font-bold">
-                  {view === 'lost'
-                    ? t('history.lostTitle', { count: diff.lostFollowers.length })
-                    : t('history.newTitle', { count: diff.newFollowers.length })}
-                </h3>
-                <DiffList accounts={shown ?? []} emptyMessage={t('history.nobody')} />
-                {view === 'lost' ? <p className="text-muted">{t('history.lostNote')}</p> : null}
-              </>
-            ) : (
-              <p className="text-muted">{t('history.sameSnapshot')}</p>
-            )}
-          </section>
-        ) : null}
-
-        <section className="flex flex-col gap-3">
-          <h3 className="text-xl font-bold">{t('history.backupTitle')}</h3>
-          <p className="text-muted">{t('history.backupHint')}</p>
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              className={buttonClass('secondary')}
-              onClick={() => void backup()}
-            >
-              {t('history.backup')}
-            </button>
-            <FilePickerButton
-              variant="secondary"
-              accept=".json,application/json"
-              multiple={false}
-              inputTestId="backup-input"
-              onFiles={([file]) => {
-                if (file) void restoreFrom(file);
-              }}
-            >
-              {t('history.restore')}
-            </FilePickerButton>
-          </div>
-          <p role="status" className="min-h-6 font-bold">
-            {message}
-          </p>
+          {diff ? (
+            <>
+              <h3 className="text-xl font-bold">
+                {view === 'lost'
+                  ? t('history.lostTitle', { count: diff.lostFollowers.length })
+                  : t('history.newTitle', { count: diff.newFollowers.length })}
+              </h3>
+              <DiffList accounts={shown ?? []} emptyMessage={t('history.nobody')} />
+              {view === 'lost' ? <p className="text-muted">{t('history.lostNote')}</p> : null}
+            </>
+          ) : (
+            <p className="text-muted">{t('history.sameSnapshot')}</p>
+          )}
         </section>
+      ) : null}
 
-        {list.length > 0 ? (
-          <section className="flex flex-col gap-3">
-            <h3 className="text-xl font-bold">{t('history.saved')}</h3>
-            <ul className="flex flex-col">
-              {[...list].reverse().map((snapshot) => (
-                <li
-                  key={snapshot.id}
-                  className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle py-3"
-                >
-                  <span className="flex flex-col">
-                    <span className="font-bold">{formatDate(snapshot)}</span>
-                    <span className="text-sm text-muted">
-                      {t('history.savedItem', {
-                        followers: snapshot.followers.length,
-                        following: snapshot.following.length,
-                      })}
-                    </span>
-                  </span>
-                  <ConfirmButton
-                    label={t('history.deleteLabel', { date: formatDate(snapshot) })}
-                    confirmLabel={t('history.confirmDelete')}
-                    cancelLabel={t('history.cancel')}
-                    onConfirm={() => void remove(snapshot.id)}
-                  >
-                    {t('history.delete')}
-                  </ConfirmButton>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
-        <section className="flex flex-col gap-3">
-          <h3 className="text-xl font-bold">{t('history.dangerTitle')}</h3>
-          <p className="text-muted">{t('history.clearAllHint')}</p>
-          <ConfirmButton
-            confirmLabel={t('history.confirmClear')}
-            cancelLabel={t('history.cancel')}
-            onConfirm={() => void clearAll()}
-            className="self-start"
+      <section className="flex flex-col gap-3">
+        <h3 className="text-xl font-bold">{t('history.backupTitle')}</h3>
+        <p className="text-muted">{t('history.backupHint')}</p>
+        <div className="grid grid-cols-2 gap-3">
+          <button type="button" className={buttonClass('secondary')} onClick={() => void backup()}>
+            {t('history.backup')}
+          </button>
+          <FilePickerButton
+            variant="secondary"
+            accept=".json,application/json"
+            multiple={false}
+            inputTestId="backup-input"
+            onFiles={([file]) => {
+              if (file) void restoreFrom(file);
+            }}
           >
-            {t('history.clearAll')}
-          </ConfirmButton>
+            {t('history.restore')}
+          </FilePickerButton>
+        </div>
+        <p role="status" className="min-h-6 font-bold">
+          {message}
+        </p>
+      </section>
+
+      {list.length > 0 ? (
+        <section className="flex flex-col gap-3">
+          <h3 className="text-xl font-bold">{t('history.saved')}</h3>
+          <ul className="flex flex-col">
+            {[...list].reverse().map((snapshot) => (
+              <li
+                key={snapshot.id}
+                className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle py-3"
+              >
+                <span className="flex flex-col">
+                  <span className="font-bold">{formatDate(snapshot)}</span>
+                  <span className="text-sm text-muted">
+                    {t('history.savedItem', {
+                      followers: snapshot.followers.length,
+                      following: snapshot.following.length,
+                    })}
+                  </span>
+                </span>
+                <ConfirmButton
+                  label={t('history.deleteLabel', { date: formatDate(snapshot) })}
+                  confirmLabel={t('history.confirmDelete')}
+                  cancelLabel={t('history.cancel')}
+                  onConfirm={() => void remove(snapshot.id)}
+                >
+                  {t('history.delete')}
+                </ConfirmButton>
+              </li>
+            ))}
+          </ul>
         </section>
-      </div>
-    </dialog>
+      ) : null}
+
+      <section className="flex flex-col gap-3">
+        <h3 className="text-xl font-bold">{t('history.dangerTitle')}</h3>
+        <p className="text-muted">{t('history.clearAllHint')}</p>
+        <ConfirmButton
+          confirmLabel={t('history.confirmClear')}
+          cancelLabel={t('history.cancel')}
+          onConfirm={() => void clearAll()}
+          className="self-start"
+        >
+          {t('history.clearAll')}
+        </ConfirmButton>
+      </section>
+    </Sheet>
   );
 }
 

@@ -1,4 +1,4 @@
-// @vitest-environment node
+// jsdom: clearing everything also resets the settings, which apply to <html>
 import 'fake-indexeddb/auto';
 import { createBackup } from '../core/backup.ts';
 import type { Snapshot } from '../core/types.ts';
