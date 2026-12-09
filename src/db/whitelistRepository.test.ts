@@ -13,8 +13,8 @@ afterAll(() => {
 });
 
 describe('database schema', () => {
-  it('is version 2 with the whitelist, snapshots and settings tables', () => {
-    expect(db.verno).toBe(2);
+  it('is version 3 with the whitelist, snapshots and settings tables', () => {
+    expect(db.verno).toBe(3);
     expect(db.tables.map((table) => table.name).sort()).toEqual([
       'settings',
       'snapshots',

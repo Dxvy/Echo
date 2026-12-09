@@ -5,7 +5,9 @@
     "disclaimer": "Independent project, not affiliated with Instagram or Meta.",
     "exportOf": "Export from {{date}}",
     "settings": "Settings",
-    "switchLanguage": "Switch to English"
+    "documentTitle": "Echo · Who doesn't follow you back?",
+    "documentDescription": "Compare your Instagram followers and following from your official export, without logging in and without your data ever leaving your device.",
+    "languageButton": "EN · Switch to English"
   },
   "home": {
     "title": "Who doesn't follow you back?",
@@ -32,7 +34,8 @@
     "stepComparing": "Comparing the lists",
     "percent": "{{value, number}}%",
     "offline": "No data is sent over the Internet.",
-    "stepSaving": "Saving the history"
+    "stepSaving": "Saving the history",
+    "cancel": "Cancel the analysis"
   },
   "error": {
     "fixTitle": "How to fix it",
@@ -74,7 +77,15 @@
       "title": "Something unexpected happened",
       "body": "Try again with the same file. If the problem persists, report it."
     },
-    "reviewTutorial": "See the tutorial again"
+    "reviewTutorial": "See the tutorial again",
+    "TOO_LARGE": {
+      "title": "Export too large",
+      "body": "“{{file}}” weighs {{size}}: it is probably an export of all your data. Export again with only “Followers and following” selected, JSON format: it only weighs a few MB."
+    },
+    "TIMEOUT": {
+      "title": "The analysis takes too long",
+      "body": "Echo stopped the analysis after one minute. Try again; if your export is very large, export again with only “Followers and following” selected."
+    }
   },
   "results": {
     "title": "Analysis results",
@@ -126,7 +137,10 @@
     "actions": "Actions on the results",
     "stale_one": "Your latest export is <strong>{{count, number}} day</strong> old. Export again to see who unfollowed you since.",
     "stale_other": "Your latest export is <strong>{{count, number}} days</strong> old. Export again to see who unfollowed you since.",
-    "staleAction": "See the tutorial"
+    "staleAction": "See the tutorial",
+    "summaryWithHidden": "{{accounts}} · {{hidden}}",
+    "saveFailed": "The history could not be saved on this device (storage full or blocked). Download a backup so you don't lose this export.",
+    "saveFailedAction": "Download a backup"
   },
   "whitelist": {
     "toggle": "Whitelist {{username}}",
@@ -238,6 +252,15 @@
     "about": "About",
     "privacy": "Privacy: what Echo reads and does not read",
     "sourceCode": "Source code on GitHub",
-    "version": "Version {{version}} · MIT license"
+    "version": "Version {{version}} · MIT license",
+    "dataSummary": "{{exports}} · {{storage}}"
+  },
+  "update": {
+    "available": "A new version of Echo is available.",
+    "apply": "Update",
+    "later": "Later",
+    "chunkFailed": "A new version of Echo is available. Your results are kept: reload the page to continue.",
+    "crashed": "Something unexpected happened. Your saved exports stay on this device: reload the page to continue.",
+    "reload": "Reload"
   }
 }

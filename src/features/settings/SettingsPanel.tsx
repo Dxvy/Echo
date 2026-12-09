@@ -100,10 +100,12 @@ export function SettingsPanel({ onClose }: SettingsPanelProps) {
         <h3 className="text-xl font-bold">{t('settings.data')}</h3>
         {snapshots ? (
           <p className="text-muted">
-            {t('settings.dataCount', { count: snapshots.length })}
             {persisted === undefined
-              ? '.'
-              : ` · ${persisted ? t('settings.persisted') : t('settings.notPersisted')}`}
+              ? t('settings.dataCount', { count: snapshots.length })
+              : t('settings.dataSummary', {
+                  exports: t('settings.dataCount', { count: snapshots.length }),
+                  storage: persisted ? t('settings.persisted') : t('settings.notPersisted'),
+                })}
           </p>
         ) : null}
         <button

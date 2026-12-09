@@ -51,7 +51,7 @@ describe('parseInWorker', () => {
     const files = [new File(['{}'], 'following.json')];
     const progress: number[] = [];
 
-    const outcome = await parseInWorker(files, (ratio) => progress.push(ratio));
+    const outcome = await parseInWorker(files, { onProgress: (ratio) => progress.push(ratio) });
 
     expect(outcome).toEqual({ ok: true, data: result });
     expect(progress).toEqual([0, 1]);
@@ -74,5 +74,38 @@ describe('parseInWorker', () => {
       error: { code: 'UNEXPECTED', missing: [] },
     });
     expect(FakeWorker.last?.terminated).toBe(true);
+  });
+
+  it('stops a worker that does not answer in time', async () => {
+    vi.useFakeTimers();
+    FakeWorker.script = [{ type: 'progress', ratio: 0 }];
+    const pending = parseInWorker([], { timeoutMs: 60_000 });
+    await vi.advanceTimersByTimeAsync(59_999);
+    expect(FakeWorker.last?.terminated).toBe(false);
+
+    await vi.advanceTimersByTimeAsync(1);
+    expect(await pending).toEqual({ ok: false, error: { code: 'TIMEOUT', missing: [] } });
+    expect(FakeWorker.last?.terminated).toBe(true);
+    vi.useRealTimers();
+  });
+
+  it('stops the worker as soon as the user cancels', async () => {
+    FakeWorker.script = [];
+    const controller = new AbortController();
+    const pending = parseInWorker([], { signal: controller.signal });
+    controller.abort();
+
+    expect(await pending).toEqual({ ok: false, cancelled: true });
+    expect(FakeWorker.last?.terminated).toBe(true);
+  });
+
+  it('does not even start when already cancelled', async () => {
+    const controller = new AbortController();
+    controller.abort();
+    expect(await parseInWorker([], { signal: controller.signal })).toEqual({
+      ok: false,
+      cancelled: true,
+    });
+    expect(FakeWorker.last?.received).toBeUndefined();
   });
 });

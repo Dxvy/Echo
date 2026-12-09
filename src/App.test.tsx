@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { App } from './App.tsx';
+import i18n from './i18n/index.ts';
 import { createBackup } from './core/backup.ts';
 import { parseExport } from './core/parser.ts';
 import type { Snapshot } from './core/types.ts';
@@ -47,7 +48,6 @@ const saved: Snapshot = {
   createdAt: 0,
   followers: [{ username: 'ana' }],
   following: [{ username: 'ana' }, { username: 'ben' }],
-  extras: {},
 };
 
 beforeEach(async () => {
@@ -317,5 +317,27 @@ describe('App', () => {
     const demo = screen.getByRole('button', { name: 'Essayer avec des données de démo' });
     const restore = screen.getByRole('button', { name: 'Restaurer une sauvegarde Echo' });
     expect(demo.nextElementSibling).toBe(restore);
+  });
+
+  it('focuses the home heading when coming back from the results, not on a fresh visit', async () => {
+    // A fresh visit: the home screen right after start-up
+    act(() => {
+      useImportStore.setState({ phase: { status: 'idle' } });
+    });
+    const user = userEvent.setup();
+    render(<App />);
+    expect(screen.getByRole('heading', { level: 1, name: HOME_TITLE })).not.toHaveFocus();
+
+    await user.click(screen.getByRole('button', { name: 'Essayer avec des données de démo' }));
+    await user.click(
+      within(screen.getByRole('banner')).getByRole('button', { name: 'Nouvel import' }),
+    );
+    expect(screen.getByRole('heading', { level: 1, name: HOME_TITLE })).toHaveFocus();
+  });
+
+  it('translates the page title and description with the interface', async () => {
+    expect(document.title).toBe('Echo · Qui ne te suit pas en retour ?');
+    await act(() => i18n.changeLanguage('en'));
+    expect(document.title).toBe("Echo · Who doesn't follow you back?");
   });
 });

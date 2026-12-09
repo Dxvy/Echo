@@ -48,8 +48,9 @@ export default defineConfig({
     contentSecurityPolicy(),
     // Installable and usable offline: every built file is precached and served cache-first
     VitePWA({
-      registerType: 'autoUpdate',
-      injectRegister: 'script-defer',
+      // A new version is offered ("New version available"), never swapped under the user
+      registerType: 'prompt',
+      injectRegister: false,
       includeAssets: ['favicon.svg', 'icons/apple-touch-icon-180.png'],
       manifest: {
         name: 'Echo',

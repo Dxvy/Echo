@@ -8,7 +8,6 @@ const snapshot = (exportedAt: number, followers: string[], following: string[]):
   createdAt: 0,
   followers: followers.map((username) => ({ username })),
   following: following.map((username) => ({ username })),
-  extras: {},
 });
 
 describe('evolution', () => {

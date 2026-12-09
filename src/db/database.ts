@@ -26,3 +26,21 @@ db.version(2).stores({
   snapshots: 'id, exportedAt',
   settings: 'key',
 });
+
+// v3 (v1 launch): snapshots no longer keep the secondary lists ("extras") nor a "label", which
+// nothing used. Same tables and indexes; existing snapshots are slimmed down in place.
+db.version(3)
+  .stores({
+    whitelist: 'username, addedAt',
+    snapshots: 'id, exportedAt',
+    settings: 'key',
+  })
+  .upgrade((transaction) =>
+    transaction
+      .table('snapshots')
+      .toCollection()
+      .modify((snapshot: Record<string, unknown>) => {
+        delete snapshot.extras;
+        delete snapshot.label;
+      }),
+  );

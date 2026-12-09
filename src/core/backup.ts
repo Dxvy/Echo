@@ -1,4 +1,4 @@
-import type { Account, ExtraLists, Snapshot, WhitelistEntry } from './types.ts';
+import type { Account, Snapshot, WhitelistEntry } from './types.ts';
 
 // Versioned backup file: every snapshot and the whitelist, to move or protect the history
 export const BACKUP_FORMAT = 'echo-backup';
@@ -82,7 +82,7 @@ export function parseBackup(text: string): Backup {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,
     createdAt: data.createdAt,
-    snapshots: data.snapshots,
+    snapshots: data.snapshots.map(toSnapshot),
     whitelist: data.whitelist,
   };
 }
@@ -115,15 +115,7 @@ function isAccount(value: unknown): value is Account {
 const isAccountList = (value: unknown): value is Account[] =>
   Array.isArray(value) && value.every(isAccount);
 
-function isExtras(value: unknown): value is ExtraLists {
-  return (
-    isRecord(value) &&
-    isOptional(value.recentlyUnfollowed, isAccountList) &&
-    isOptional(value.pendingRequests, isAccountList) &&
-    isOptional(value.closeFriends, isAccountList)
-  );
-}
-
+// Backups made before v1 may also hold "extras" and "label": accepted, then dropped
 function isSnapshot(value: unknown): value is Snapshot {
   return (
     isRecord(value) &&
@@ -131,12 +123,18 @@ function isSnapshot(value: unknown): value is Snapshot {
     value.id.length > 0 &&
     isTime(value.exportedAt) &&
     isTime(value.createdAt) &&
-    isOptional(value.label, isString) &&
     isAccountList(value.followers) &&
-    isAccountList(value.following) &&
-    isExtras(value.extras)
+    isAccountList(value.following)
   );
 }
+
+const toSnapshot = ({ id, exportedAt, createdAt, followers, following }: Snapshot): Snapshot => ({
+  id,
+  exportedAt,
+  createdAt,
+  followers,
+  following,
+});
 
 function isWhitelistEntry(value: unknown): value is WhitelistEntry {
   return isRecord(value) && isUsername(value.username) && isTime(value.addedAt);
