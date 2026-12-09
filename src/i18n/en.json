@@ -116,7 +116,11 @@
         "description": "They follow you, you don't follow them"
       }
     },
-    "history": "History"
+    "history": "History",
+    "exportCsv": "Export CSV",
+    "csvDone_one": "CSV file downloaded: {{count, number}} account.",
+    "csvDone_other": "CSV file downloaded: {{count, number}} accounts.",
+    "actions": "Actions on the results"
   },
   "whitelist": {
     "toggle": "Whitelist {{username}}",
@@ -165,6 +169,18 @@
     "dangerTitle": "Erase data",
     "clearAll": "Clear everything",
     "clearAllHint": "Deletes every export, the whitelist and the settings from this device.",
-    "confirmClear": "Yes, clear everything"
+    "confirmClear": "Yes, clear everything",
+    "chart": {
+      "title": "Evolution over {{count, number}} exports",
+      "summary": "From {{from}} to {{to}}: following from {{followingFrom, number}} to {{followingTo, number}}, followers from {{followersFrom, number}} to {{followersTo, number}}, one-way from {{oneWayFrom, number}} to {{oneWayTo, number}}.",
+      "following": "Following",
+      "followers": "Followers",
+      "notFollowingBack": "One-way",
+      "legend": "Solid line: following · dashes: followers · dots: one-way"
+    }
+  },
+  "stats": {
+    "reciprocity": "Reciprocity rate",
+    "reciprocityDetail": "{{mutuals, number}} mutuals out of {{following, number}} following"
   }
 }

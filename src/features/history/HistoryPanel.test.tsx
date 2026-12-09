@@ -73,6 +73,19 @@ describe('HistoryPanel comparison', () => {
     ).toBeInTheDocument();
   });
 
+  it('charts the evolution over every export and shows the reciprocity of the latest', async () => {
+    const { dialog } = await renderPanel();
+    expect(
+      within(dialog).getByRole('heading', { name: 'Évolution sur 3 exports' }),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByRole('img')).toHaveAccessibleName(
+      'Du 2 oct. 2026 au 2 déc. 2026 : abonnements de 1 à 1, abonnés de 3 à 4, sens unique de 0 à 0.',
+    );
+    expect(within(dialog).getByRole('region', { name: 'Taux de réciprocité' })).toHaveTextContent(
+      '1 mutuels sur 1 abonnements',
+    );
+  });
+
   it('switches to the new followers in one click', async () => {
     const { dialog, user } = await renderPanel();
     await user.click(within(dialog).getByRole('button', { name: /Nouveaux abonnés\s*2/ }));

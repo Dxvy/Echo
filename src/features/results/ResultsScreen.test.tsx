@@ -1,9 +1,12 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { Comparison } from '../../core/types.ts';
+import { downloadFile } from '../../components/download.ts';
 import { addToWhitelist, removeFromWhitelist } from '../../db/whitelistRepository.ts';
 import { useWhitelistStore } from '../../store/whitelistStore.ts';
 import { ResultsScreen } from './ResultsScreen.tsx';
+
+vi.mock('../../components/download.ts', () => ({ downloadFile: vi.fn() }));
 
 vi.mock('../../db/whitelistRepository.ts', () => ({
   loadWhitelist: vi.fn(() => Promise.resolve([])),
@@ -175,5 +178,79 @@ describe('ResultsScreen whitelist', () => {
 
     expect(rows()).toEqual(['ana', 'zoe', 'anouk']);
     expect(screen.getByText('3 comptes · 1 masqué par la liste blanche')).toBeInTheDocument();
+  });
+});
+
+describe('ResultsScreen CSV export', () => {
+  const lastDownload = async () => {
+    const call = vi.mocked(downloadFile).mock.calls.at(-1);
+    expect(call).toBeDefined();
+    const [blob, name] = call ?? [new Blob(), ''];
+    // Blob.text() decodes UTF-8 and drops the byte order mark: read the raw bytes for it
+    const head = [...new Uint8Array(await blob.slice(0, 3).arrayBuffer())];
+    return { name, type: blob.type, head, text: await blob.text() };
+  };
+
+  beforeEach(() => {
+    vi.mocked(downloadFile).mockClear();
+  });
+
+  it('exports exactly the current view: tab, search, whitelist filter and sort', async () => {
+    const user = renderResults(['zoe']);
+    await user.type(screen.getByRole('searchbox'), 'o');
+    await user.click(screen.getByRole('button', { name: 'Liste blanche : tout afficher' }));
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: 'Trier les comptes' }),
+      'De A à Z',
+    );
+    await user.click(
+      within(screen.getByRole('banner')).getByRole('button', { name: 'Exporter CSV' }),
+    );
+
+    const csv = await lastDownload();
+    expect(csv.type).toBe('text/csv;charset=utf-8');
+    expect(csv.head).toEqual([0xef, 0xbb, 0xbf]);
+    expect(csv.name).toMatch(/^echo-not-following-back-\d{4}-\d{2}-\d{2}\.csv$/);
+    // "anouk" (no date) is the only account matching "o" once zoe is hidden
+    expect(csv.text.split('\r\n')).toEqual([
+      'username,profile_url,followed_since',
+      'anouk,https://www.instagram.com/anouk,',
+      '',
+    ]);
+    expect(screen.getByText('Fichier CSV téléchargé : 1 compte.')).toBeInTheDocument();
+  });
+
+  it('names the file after the export date and the open tab', async () => {
+    act(() => {
+      useWhitelistStore.setState({ usernames: new Set() });
+    });
+    render(
+      <ResultsScreen
+        comparison={comparison}
+        isDemo={false}
+        exportedAt={Date.UTC(2026, 11, 4, 12)}
+        onNewImport={vi.fn()}
+      />,
+    );
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('tab', { name: /Fans/ }));
+    await user.click(
+      within(screen.getByRole('banner')).getByRole('button', { name: 'Exporter CSV' }),
+    );
+
+    const csv = await lastDownload();
+    expect(csv.name).toBe('echo-fans-2026-12-04.csv');
+    expect(csv.text).toContain('cleo,https://www.instagram.com/cleo,2014-05-13');
+  });
+});
+
+describe('ResultsScreen reciprocity', () => {
+  it('shows the rate of the whole export, whatever the filters', async () => {
+    const user = renderResults();
+    await user.type(screen.getByRole('searchbox'), 'zoe');
+    // 1 mutual out of 5 accounts followed
+    expect(screen.getByRole('region', { name: 'Taux de réciprocité' })).toHaveTextContent(
+      '1 mutuels sur 5 abonnements',
+    );
   });
 });

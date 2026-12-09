@@ -42,6 +42,12 @@ test('compares two exports in the history panel, then closes with Escape', async
 
   await expect(dialog.getByRole('button', { name: /Nouveaux abonnés\s*8/ })).toBeVisible();
   await expect(dialog.getByRole('button', { name: /Ne te suivent plus\s*0/ })).toBeVisible();
+  // Evolution chart over both exports, described for screen readers
+  await expect(dialog.getByRole('heading', { name: 'Évolution sur 2 exports' })).toBeVisible();
+  await expect(
+    dialog.getByRole('img', { name: /^Du .+ au .+ : abonnements de 10 à 15/ }),
+  ).toBeVisible();
+  await expect(dialog.getByRole('region', { name: 'Taux de réciprocité' })).toBeVisible();
   await dialog.getByRole('button', { name: /Nouveaux abonnés/ }).click();
   await expect(dialog.getByRole('heading', { name: 'Nouveaux abonnés (8)' })).toBeVisible();
 

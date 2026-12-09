@@ -116,7 +116,11 @@
         "description": "Ils te suivent, tu ne les suis pas"
       }
     },
-    "history": "Historique"
+    "history": "Historique",
+    "exportCsv": "Exporter CSV",
+    "csvDone_one": "Fichier CSV téléchargé : {{count, number}} compte.",
+    "csvDone_other": "Fichier CSV téléchargé : {{count, number}} comptes.",
+    "actions": "Actions sur les résultats"
   },
   "whitelist": {
     "toggle": "Mettre {{username}} en liste blanche",
@@ -165,6 +169,18 @@
     "dangerTitle": "Effacer les données",
     "clearAll": "Tout effacer",
     "clearAllHint": "Supprime tous les exports, la liste blanche et les réglages de cet appareil.",
-    "confirmClear": "Oui, tout effacer"
+    "confirmClear": "Oui, tout effacer",
+    "chart": {
+      "title": "Évolution sur {{count, number}} exports",
+      "summary": "Du {{from}} au {{to}} : abonnements de {{followingFrom, number}} à {{followingTo, number}}, abonnés de {{followersFrom, number}} à {{followersTo, number}}, sens unique de {{oneWayFrom, number}} à {{oneWayTo, number}}.",
+      "following": "Abonnements",
+      "followers": "Abonnés",
+      "notFollowingBack": "Sens unique",
+      "legend": "Ligne pleine : abonnements · tirets : abonnés · points : sens unique"
+    }
+  },
+  "stats": {
+    "reciprocity": "Taux de réciprocité",
+    "reciprocityDetail": "{{mutuals, number}} mutuels sur {{following, number}} abonnements"
   }
 }

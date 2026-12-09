@@ -78,9 +78,9 @@ describe('App', () => {
     expect(tabs.map((tab) => tab.textContent)).toEqual(['4Sens unique', '6Mutuels', '3Fans']);
     expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('heading', { level: 1, name: "Résultats de l'analyse" })).toHaveFocus();
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Analyse terminée : 4 en sens unique, 6 mutuels, 3 fans.',
-    );
+    expect(
+      screen.getByText('Analyse terminée : 4 en sens unique, 6 mutuels, 3 fans.'),
+    ).toHaveAttribute('role', 'status');
   });
 
   it('lists accounts with their date and a profile link opening in a new tab', async () => {

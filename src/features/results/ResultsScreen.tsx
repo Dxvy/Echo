@@ -2,7 +2,9 @@ import { lazy, Suspense, useDeferredValue, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BrandHeader } from '../../components/BrandHeader.tsx';
 import { buttonClass } from '../../components/button.ts';
-import { Icon } from '../../components/Icon.tsx';
+import { downloadFile } from '../../components/download.ts';
+import { Icon, type IconName } from '../../components/Icon.tsx';
+import { ReciprocityCard } from '../../components/ReciprocityCard.tsx';
 import { useFocusOnMount } from '../../components/useFocusOnMount.ts';
 import {
   filterAccounts,
@@ -10,6 +12,7 @@ import {
   type SortOrder,
   type WhitelistFilter,
 } from '../../core/filter.ts';
+import { csvFileName, toCsv } from '../../core/csv.ts';
 import type { Comparison } from '../../core/types.ts';
 import { useWhitelistStore } from '../../store/whitelistStore.ts';
 import { AccountList } from './AccountList.tsx';
@@ -71,23 +74,43 @@ export function ResultsScreen({ comparison, isDemo, exportedAt, onNewImport }: R
   if (deferredQuery.trim()) emptyMessage = t('results.noMatch', { query: deferredQuery.trim() });
   else if (whitelistFilter === 'only') emptyMessage = t('results.emptyWhitelist');
 
-  const newImport = (
-    <>
-      <Icon name="plus" className="size-5" />
-      {t('results.newImport')}
-    </>
-  );
-  const history = (
-    <>
-      <Icon name="history" className="size-5" />
-      {t('results.history')}
-    </>
-  );
-  // The demo is never saved, so it has no history to show
-  const canOpenHistory = !isDemo;
-  const openHistory = () => {
-    setHistoryOpen(true);
+  const [csvMessage, setCsvMessage] = useState('');
+  // Exactly what is on screen: current tab, search, whitelist filter and sort order
+  const exportCsv = () => {
+    const blob = new Blob([toCsv(accounts)], { type: 'text/csv;charset=utf-8' });
+    downloadFile(blob, csvFileName(tab, exportedAt ?? Date.now()));
+    setCsvMessage(t('results.csvDone', { count: accounts.length }));
   };
+
+  // The demo is never saved, so it has no history to show
+  const actions: {
+    key: string;
+    icon: IconName;
+    label: string;
+    onClick: () => void;
+    primary?: boolean;
+  }[] = [
+    ...(isDemo
+      ? []
+      : [
+          {
+            key: 'history',
+            icon: 'history' as const,
+            label: t('results.history'),
+            onClick: () => {
+              setHistoryOpen(true);
+            },
+          },
+        ]),
+    { key: 'csv', icon: 'download', label: t('results.exportCsv'), onClick: exportCsv },
+    {
+      key: 'new',
+      icon: 'plus',
+      label: t('results.newImport'),
+      onClick: onNewImport,
+      primary: true,
+    },
+  ];
 
   let subtitle: string | undefined;
   if (isDemo) subtitle = t('app.demoData');
@@ -107,14 +130,17 @@ export function ResultsScreen({ comparison, isDemo, exportedAt, onNewImport }: R
         actions={
           // Wrapped: the buttons' own display class would override `hidden`
           <div className="hidden gap-3 lg:flex">
-            {canOpenHistory ? (
-              <button type="button" className={buttonClass('quiet')} onClick={openHistory}>
-                {history}
+            {actions.map((action) => (
+              <button
+                key={action.key}
+                type="button"
+                className={buttonClass(action.primary ? 'primary' : 'quiet')}
+                onClick={action.onClick}
+              >
+                <Icon name={action.icon} className="size-5" />
+                {action.label}
               </button>
-            ) : null}
-            <button type="button" className={buttonClass('primary')} onClick={onNewImport}>
-              {newImport}
-            </button>
+            ))}
           </div>
         }
       />
@@ -124,7 +150,11 @@ export function ResultsScreen({ comparison, isDemo, exportedAt, onNewImport }: R
           {t('results.title')}
         </h1>
 
-        <CounterTabs counts={counts} active={tab} onChange={setTab} />
+        <div className="flex flex-col gap-4">
+          <CounterTabs counts={counts} active={tab} onChange={setTab} />
+          {/* Computed on the whole export, not the filtered view */}
+          <ReciprocityCard comparison={comparison} className="hidden lg:flex" />
+        </div>
 
         <section
           role="tabpanel"
@@ -166,20 +196,30 @@ export function ResultsScreen({ comparison, isDemo, exportedAt, onNewImport }: R
         </section>
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 flex gap-3 border-t border-border-subtle bg-surface px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
-        {canOpenHistory ? (
-          <button type="button" className={buttonClass('quiet', 'flex-1')} onClick={openHistory}>
-            {history}
+      {/* Mobile action bar: icon above the label, as in the mockups */}
+      <nav
+        aria-label={t('results.actions')}
+        className={`fixed inset-x-0 bottom-0 grid border-t border-border-subtle bg-surface px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] lg:hidden ${
+          actions.length === 3 ? 'grid-cols-3' : 'grid-cols-2'
+        }`}
+      >
+        {actions.map((action) => (
+          <button
+            key={action.key}
+            type="button"
+            onClick={action.onClick}
+            className={`flex min-h-touch flex-col items-center justify-center gap-1 rounded-control px-1 py-2 text-sm font-bold hover:bg-bg ${
+              action.primary ? 'text-primary' : ''
+            }`}
+          >
+            <Icon name={action.icon} />
+            {action.label}
           </button>
-        ) : null}
-        <button
-          type="button"
-          className={buttonClass('quiet', 'flex-1 text-primary')}
-          onClick={onNewImport}
-        >
-          {newImport}
-        </button>
-      </div>
+        ))}
+      </nav>
+      <p role="status" className="sr-only">
+        {csvMessage}
+      </p>
 
       <Suspense fallback={null}>
         {historyOpen ? (
