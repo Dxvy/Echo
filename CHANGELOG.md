@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.0](https://github.com/Dxvy/Echo/compare/v0.2.0...v0.3.0) (2026-12-09)
+
+
+### Features
+
+* add search, sorting and the whitelist to the results ([05548e4](https://github.com/Dxvy/Echo/commit/05548e442d2814c4387439e308d05d97e1fc5af1))
+* add the evolution chart, reciprocity rate and CSV export ([#19](https://github.com/Dxvy/Echo/issues/19)) ([051ab5f](https://github.com/Dxvy/Echo/commit/051ab5fad0d73097404bbbb2410be351c12fb791)), closes [#16](https://github.com/Dxvy/Echo/issues/16)
+* save every import as a snapshot and add the history panel ([#15](https://github.com/Dxvy/Echo/issues/15)) ([5eef8b0](https://github.com/Dxvy/Echo/commit/5eef8b0b9839bbee868299c6f8375575bca57838))
+
 ## [0.2.0](https://github.com/Dxvy/Echo/compare/v0.1.0...v0.2.0) (2026-12-09)
 
 
