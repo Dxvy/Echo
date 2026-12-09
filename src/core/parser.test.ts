@@ -292,6 +292,31 @@ describe('parseExport normalization', () => {
   });
 });
 
+describe('parseExport export date', () => {
+  it('reads the export date from the archive name', async () => {
+    const zip = await makeZip({
+      'followers_1.json': JSON.stringify([follower('ana')]),
+      'following.json': JSON.stringify(following(followed('ana'))),
+    });
+    const named = new File([await zip.arrayBuffer()], 'instagram-davy-2026-12-04-Ab12.zip');
+    expect((await parseExport(named)).exportedAt).toBe(Date.UTC(2026, 11, 4, 12));
+  });
+
+  it('falls back to the root folder name inside the archive', async () => {
+    const zip = await makeZip({
+      'instagram-davy-2026-11-02-x/connections/followers_and_following/followers_1.json':
+        JSON.stringify([follower('ana')]),
+      'instagram-davy-2026-11-02-x/connections/followers_and_following/following.json':
+        JSON.stringify(following(followed('ana'))),
+    });
+    expect((await parseExport(zip)).exportedAt).toBe(Date.UTC(2026, 10, 2, 12));
+  });
+
+  it('leaves the date out when no name carries one', async () => {
+    expect((await parseExport(fixtureZip('nominal'))).exportedAt).toBeUndefined();
+  });
+});
+
 describe('parseExport file discovery', () => {
   it('finds files anywhere in the archive and skips macOS metadata', async () => {
     const zip = await makeZip({

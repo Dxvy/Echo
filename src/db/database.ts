@@ -1,13 +1,28 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { WhitelistEntry } from '../core/types.ts';
+import type { Snapshot, WhitelistEntry } from '../core/types.ts';
 
-// Everything stays on the device, in IndexedDB. Snapshots and settings tables arrive in
-// phase 4 with a version 2 of the schema; Dexie migrates existing databases automatically.
+// Free-form key/value settings (text size, language… in phase 6)
+export interface Setting {
+  key: string;
+  value: unknown;
+}
+
+// Everything stays on the device, in IndexedDB
 export const db = new Dexie('echo') as Dexie & {
   whitelist: EntityTable<WhitelistEntry, 'username'>;
+  snapshots: EntityTable<Snapshot, 'id'>;
+  settings: EntityTable<Setting, 'key'>;
 };
 
+// Each version lists its stores: primary key first, then indexed fields.
+// Older versions stay declared so Dexie can upgrade any existing database step by step.
 db.version(1).stores({
-  // Primary key first, then indexed fields
   whitelist: 'username, addedAt',
+});
+
+// v2 (phase 4): snapshots ordered by export date, and settings. The whitelist is unchanged.
+db.version(2).stores({
+  whitelist: 'username, addedAt',
+  snapshots: 'id, exportedAt',
+  settings: 'key',
 });

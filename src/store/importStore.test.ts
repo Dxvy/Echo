@@ -1,25 +1,97 @@
 // @vitest-environment node
-import type { ParsedExport } from '../core/types.ts';
+import type { ParsedExport, Snapshot } from '../core/types.ts';
+import { requestPersistentStorage } from '../db/persistence.ts';
+import { latestSnapshot, saveSnapshot } from '../db/snapshotRepository.ts';
 import { parseInWorker } from '../workers/parseInWorker.ts';
 import type { ParseOutcome } from '../workers/protocol.ts';
 import { useImportStore } from './importStore.ts';
 
 vi.mock('../workers/parseInWorker.ts', () => ({ parseInWorker: vi.fn() }));
+vi.mock('../db/snapshotRepository.ts', () => ({ saveSnapshot: vi.fn(), latestSnapshot: vi.fn() }));
+vi.mock('../db/persistence.ts', () => ({ requestPersistentStorage: vi.fn() }));
 
 const parse = vi.mocked(parseInWorker);
-const data: ParsedExport = { followers: [{ username: 'ana' }], following: [], extras: {} };
+const save = vi.mocked(saveSnapshot);
+const latest = vi.mocked(latestSnapshot);
+const data: ParsedExport = {
+  followers: [{ username: 'ana', timestamp: 100 }],
+  following: [],
+  extras: {},
+};
+const stored: Snapshot = { ...data, id: 'saved', exportedAt: 5000, createdAt: 6000 };
 const file = new File(['x'], 'export.zip');
 
 beforeEach(() => {
-  useImportStore.getState().reset();
-  parse.mockReset();
+  useImportStore.setState({ phase: { status: 'starting' } });
+  parse.mockReset().mockResolvedValue({ ok: true, data });
+  save
+    .mockReset()
+    .mockImplementation((snapshot) => Promise.resolve({ snapshot, created: true, first: false }));
+  latest.mockReset().mockResolvedValue(undefined);
+  vi.mocked(requestPersistentStorage).mockReset().mockResolvedValue(true);
 });
 
-describe('importStore', () => {
-  it('goes through loading with progress, then shows the results', async () => {
-    const phases: string[] = [];
+describe('start', () => {
+  it('reopens the latest saved export at launch', async () => {
+    latest.mockResolvedValue(stored);
+    await useImportStore.getState().start();
+    expect(useImportStore.getState().phase).toEqual({
+      status: 'ready',
+      data: stored,
+      source: 'history',
+      exportedAt: 5000,
+      snapshotId: 'saved',
+    });
+  });
+
+  it('shows the home screen when nothing is saved, or when storage fails', async () => {
+    await useImportStore.getState().start();
+    expect(useImportStore.getState().phase).toEqual({ status: 'idle' });
+
+    useImportStore.setState({ phase: { status: 'starting' } });
+    latest.mockRejectedValue(new Error('blocked'));
+    await useImportStore.getState().start();
+    expect(useImportStore.getState().phase).toEqual({ status: 'idle' });
+  });
+
+  it('never overrides a screen the user already reached', async () => {
+    latest.mockResolvedValue(stored);
+    const starting = useImportStore.getState().start();
+    useImportStore.getState().loadDemo();
+    await starting;
+    expect(useImportStore.getState().phase).toMatchObject({ source: 'demo' });
+
+    latest.mockRejectedValue(new Error('blocked'));
+    await useImportStore.getState().start();
+    expect(useImportStore.getState().phase).toMatchObject({ source: 'demo' });
+  });
+});
+
+describe('openLatest', () => {
+  it('opens the latest export, and stays put when there is none or storage fails', async () => {
+    useImportStore.getState().reset();
+    await useImportStore.getState().openLatest();
+    expect(useImportStore.getState().phase).toEqual({ status: 'idle' });
+
+    latest.mockRejectedValue(new Error('blocked'));
+    await useImportStore.getState().openLatest();
+    expect(useImportStore.getState().phase).toEqual({ status: 'idle' });
+
+    latest.mockResolvedValue(stored);
+    await useImportStore.getState().openLatest();
+    expect(useImportStore.getState().phase).toMatchObject({ status: 'ready', snapshotId: 'saved' });
+  });
+});
+
+describe('importFiles', () => {
+  it('parses, saves the snapshot, then shows the results', async () => {
+    const steps: string[] = [];
     const unsubscribe = useImportStore.subscribe(({ phase }) => {
-      phases.push(phase.status === 'loading' ? `loading:${String(phase.progress)}` : phase.status);
+      steps.push(
+        phase.status === 'loading'
+          ? `loading:${String(phase.progress)}${phase.saving ? ':saving' : ''}`
+          : phase.status,
+      );
     });
     parse.mockImplementation((_files, onProgress) => {
       onProgress?.(0.5);
@@ -29,18 +101,52 @@ describe('importStore', () => {
     await useImportStore.getState().importFiles([file]);
     unsubscribe();
 
-    expect(parse).toHaveBeenCalledWith([file], expect.any(Function));
-    expect(phases).toEqual(['loading:0', 'loading:0.5', 'ready']);
-    expect(useImportStore.getState().phase).toEqual({ status: 'ready', data, source: 'file' });
+    expect(steps).toEqual(['loading:0', 'loading:0.5', 'loading:1:saving', 'ready']);
+    const saved = save.mock.calls[0]?.[0];
+    expect(saved).toMatchObject({ followers: data.followers, exportedAt: 100_000 });
+    expect(useImportStore.getState().phase).toEqual({
+      status: 'ready',
+      data: saved,
+      source: 'file',
+      exportedAt: 100_000,
+      snapshotId: saved?.id,
+    });
   });
 
-  it('shows the error returned by the worker', async () => {
+  it('shows the stored copy when the same export was already imported', async () => {
+    save.mockResolvedValue({ snapshot: stored, created: false, first: false });
+    await useImportStore.getState().importFiles([file]);
+    expect(useImportStore.getState().phase).toMatchObject({
+      snapshotId: 'saved',
+      exportedAt: 5000,
+    });
+  });
+
+  it('asks for persistent storage at the first import only', async () => {
+    save.mockImplementationOnce((snapshot) =>
+      Promise.resolve({ snapshot, created: true, first: true }),
+    );
+    await useImportStore.getState().importFiles([file]);
+    await useImportStore.getState().importFiles([file]);
+    expect(requestPersistentStorage).toHaveBeenCalledOnce();
+  });
+
+  it('still shows the results when the history cannot be saved', async () => {
+    save.mockRejectedValue(new Error('quota'));
+    await useImportStore.getState().importFiles([file]);
+    const { phase } = useImportStore.getState();
+    expect(phase).toMatchObject({ status: 'ready', source: 'file', exportedAt: 100_000 });
+    expect(phase.status === 'ready' && phase.snapshotId).toBeUndefined();
+  });
+
+  it('shows the error returned by the worker, without saving anything', async () => {
     parse.mockResolvedValue({ ok: false, error: { code: 'HTML_EXPORT', missing: [] } });
     await useImportStore.getState().importFiles([file]);
     expect(useImportStore.getState().phase).toEqual({
       status: 'error',
       error: { code: 'HTML_EXPORT', missing: [] },
     });
+    expect(save).not.toHaveBeenCalled();
   });
 
   it('ignores an empty selection and a second import while one is running', async () => {
@@ -57,14 +163,16 @@ describe('importStore', () => {
     await useImportStore.getState().importFiles([file]);
     finish({ ok: true, data });
     await first;
-
     expect(parse).toHaveBeenCalledTimes(1);
   });
+});
 
-  it('loads the demo and resets to the home screen', () => {
+describe('demo and reset', () => {
+  it('loads the demo without saving it, then resets to the home screen', () => {
     useImportStore.getState().loadDemo();
     const { phase } = useImportStore.getState();
     expect(phase.status === 'ready' && phase.source).toBe('demo');
+    expect(save).not.toHaveBeenCalled();
 
     useImportStore.getState().reset();
     expect(useImportStore.getState().phase).toEqual({ status: 'idle' });

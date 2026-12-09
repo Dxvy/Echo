@@ -5,18 +5,18 @@ import { useFocusOnMount } from '../../components/useFocusOnMount.ts';
 interface LoadingScreenProps {
   /** Ratio from 0 to 1 reported by the parser worker */
   progress: number;
+  /** The export is being saved to the history */
+  saving?: boolean;
 }
 
-export function LoadingScreen({ progress }: LoadingScreenProps) {
+export function LoadingScreen({ progress, saving = false }: LoadingScreenProps) {
   const { t } = useTranslation();
   const heading = useFocusOnMount<HTMLHeadingElement>();
   const percent = Math.round(progress * 100);
-  const step =
-    progress === 0
-      ? t('loading.stepOpening')
-      : progress < 1
-        ? t('loading.stepReading')
-        : t('loading.stepComparing');
+  let step = t('loading.stepComparing');
+  if (saving) step = t('loading.stepSaving');
+  else if (progress === 0) step = t('loading.stepOpening');
+  else if (progress < 1) step = t('loading.stepReading');
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-xl flex-col items-center justify-center gap-6 px-4 py-12 text-center">

@@ -1,17 +1,23 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BrandHeader } from '../../components/BrandHeader.tsx';
 import { buttonClass } from '../../components/button.ts';
+import { FilePickerButton } from '../../components/FilePickerButton.tsx';
 import { Icon } from '../../components/Icon.tsx';
 import { SOURCE_CODE_URL } from '../../config.ts';
+import type { RestoreOutcome } from '../../store/historyStore.ts';
 import { DropZone } from './DropZone.tsx';
 
 interface HomeScreenProps {
   onFiles: (files: File[]) => void;
   onDemo: () => void;
+  /** Restores an Echo backup (new device); on success the app opens the latest export */
+  onRestore: (file: File) => Promise<RestoreOutcome>;
 }
 
-export function HomeScreen({ onFiles, onDemo }: HomeScreenProps) {
+export function HomeScreen({ onFiles, onDemo, onRestore }: HomeScreenProps) {
   const { t } = useTranslation();
+  const [restoreError, setRestoreError] = useState('');
 
   return (
     <>
@@ -42,6 +48,28 @@ export function HomeScreen({ onFiles, onDemo }: HomeScreenProps) {
             </a>
           </span>
         </p>
+
+        <div className="flex flex-col items-center gap-1 text-center">
+          <span className="text-muted">{t('home.restoreQuestion')}</span>
+          <FilePickerButton
+            variant="quiet"
+            accept=".json,application/json"
+            multiple={false}
+            inputTestId="backup-input"
+            className="border-transparent text-primary underline underline-offset-2"
+            onFiles={([file]) => {
+              if (!file) return;
+              void onRestore(file).then((outcome) => {
+                setRestoreError(outcome.ok ? '' : t(`history.restoreError.${outcome.code}`));
+              });
+            }}
+          >
+            {t('home.restore')}
+          </FilePickerButton>
+          <p role="status" className="font-bold">
+            {restoreError}
+          </p>
+        </div>
       </main>
       <footer className="px-4 pb-8 text-center text-sm text-muted">{t('app.disclaimer')}</footer>
     </>

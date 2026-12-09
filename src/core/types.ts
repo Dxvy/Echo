@@ -19,6 +19,7 @@ export interface ParsedExport {
   followers: Account[];
   following: Account[];
   extras: ExtraLists;
+  exportedAt?: number; // Export date read from the archive name (ms), when it has one
 }
 
 // One imported export, stored locally
