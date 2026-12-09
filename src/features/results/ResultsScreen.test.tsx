@@ -130,6 +130,44 @@ describe('ResultsScreen whitelist', () => {
     expect(rows()).toEqual(['ben']);
   });
 
+  it('moves focus to the next star, else the previous one, else the empty message', async () => {
+    const user = renderResults();
+    const starOf = (username: string) =>
+      screen.getByRole('button', { name: `Mettre ${username} en liste blanche` });
+    await user.click(screen.getByRole('button', { name: 'Liste blanche : tout afficher' }));
+
+    // Rows: ana, max, zoe, anouk. Starring max hides it: zoe moves up to its place
+    await user.click(starOf('max'));
+    expect(starOf('zoe')).toHaveFocus();
+
+    // Last row: no next one, so the previous row gets the focus
+    await user.click(starOf('anouk'));
+    expect(starOf('zoe')).toHaveFocus();
+
+    await user.click(starOf('zoe'));
+    expect(starOf('ana')).toHaveFocus();
+
+    await user.click(starOf('ana'));
+    expect(screen.getByText('Aucun compte dans cette catégorie.')).toHaveFocus();
+  });
+
+  it('applies the same focus rule when unstarring in "only" mode', async () => {
+    const user = renderResults(['ana', 'zoe']);
+    await user.click(screen.getByRole('button', { name: 'Liste blanche : tout afficher' }));
+    await user.click(screen.getByRole('button', { name: 'Liste blanche : masquée' }));
+
+    await user.click(screen.getByRole('button', { name: 'Mettre ana en liste blanche' }));
+    expect(screen.getByRole('button', { name: 'Mettre zoe en liste blanche' })).toHaveFocus();
+  });
+
+  it('keeps focus on the star when its row stays listed', async () => {
+    const user = renderResults();
+    const star = screen.getByRole('button', { name: 'Mettre max en liste blanche' });
+    await user.click(star);
+    expect(star).toHaveFocus();
+    expect(star).toHaveAttribute('aria-pressed', 'true');
+  });
+
   it('removes a starred account from view at once while hidden', async () => {
     const user = renderResults();
     await user.click(screen.getByRole('button', { name: 'Liste blanche : tout afficher' }));

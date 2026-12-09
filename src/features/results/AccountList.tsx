@@ -1,5 +1,5 @@
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '../../components/Icon.tsx';
 import { profileUrl } from '../../core/profile.ts';
@@ -25,11 +25,32 @@ export function AccountList({
 }: AccountListProps) {
   const { t, i18n } = useTranslation();
   const [scrollMargin, setScrollMargin] = useState(0);
+  const listNode = useRef<HTMLUListElement | null>(null);
+  const emptyNode = useRef<HTMLParagraphElement>(null);
+  // Last star clicked: if a whitelist filter removes its row, focus must not fall back to <body>
+  const toggled = useRef<{ username: string; index: number } | null>(null);
 
   // The list starts below the counters: the virtualizer needs that offset
   const listRef = useCallback((node: HTMLUListElement | null) => {
+    listNode.current = node;
     if (node) setScrollMargin(node.getBoundingClientRect().top + window.scrollY);
   }, []);
+
+  // Focus goes to the star of the next row (now at the same index), else the previous one,
+  // else the empty-list message. Nothing moves if the row is still listed.
+  useEffect(() => {
+    const pending = toggled.current;
+    toggled.current = null;
+    if (!pending || accounts.some((account) => account.username === pending.username)) return;
+    if (accounts.length === 0) {
+      emptyNode.current?.focus();
+      return;
+    }
+    const index = Math.min(pending.index, accounts.length - 1);
+    listNode.current
+      ?.querySelector<HTMLButtonElement>(`li[data-index="${String(index)}"] button[aria-pressed]`)
+      ?.focus();
+  }, [accounts]);
 
   const virtualizer = useWindowVirtualizer({
     count: accounts.length,
@@ -47,7 +68,11 @@ export function AccountList({
   );
 
   if (accounts.length === 0) {
-    return <p className="px-4 py-8 text-center text-muted lg:px-6">{emptyMessage}</p>;
+    return (
+      <p ref={emptyNode} tabIndex={-1} className="px-4 py-8 text-center text-muted lg:px-6">
+        {emptyMessage}
+      </p>
+    );
   }
 
   return (
@@ -99,6 +124,7 @@ export function AccountList({
                 aria-pressed={isWhitelisted}
                 aria-label={t('whitelist.toggle', { username: account.username })}
                 onClick={() => {
+                  toggled.current = { username: account.username, index: item.index };
                   onToggleWhitelist(account.username);
                 }}
                 className={`flex size-touch items-center justify-center rounded-control hover:bg-surface ${
