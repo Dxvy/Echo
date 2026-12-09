@@ -1,5 +1,6 @@
 import JSZip from 'jszip';
 import { fixMojibake } from './encoding.ts';
+import { exportDateFromName } from './exportDate.ts';
 import type { Account, ExtraLists, ParsedExport } from './types.ts';
 
 // Pure, DOM-free parsing of the Instagram export: it runs as-is inside a Web Worker.
@@ -68,7 +69,7 @@ export async function parseExport(
   input: File | readonly File[],
   options: ParseOptions = {},
 ): Promise<ParsedExport> {
-  const files = Array.isArray(input) ? input : [input as File];
+  const files: readonly File[] = input instanceof File ? [input] : input;
   const entries = await collectEntries(files);
 
   const followerEntries = preferMainFolder(
@@ -120,7 +121,13 @@ export async function parseExport(
     step();
   }
 
-  return { followers: toAccounts(followerItems), following, extras };
+  const result: ParsedExport = { followers: toAccounts(followerItems), following, extras };
+  // The archive name ("instagram-<account>-2026-12-04-...") or its root folder carries the date
+  const exportedAt = [...files.map((file) => file.name), ...entries.map((e) => e.path)]
+    .map(exportDateFromName)
+    .find((date) => date !== undefined);
+  if (exportedAt !== undefined) result.exportedAt = exportedAt;
+  return result;
 }
 
 async function collectEntries(files: readonly File[]): Promise<SourceEntry[]> {

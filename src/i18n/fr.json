@@ -2,7 +2,8 @@
   "app": {
     "name": "Echo",
     "demoData": "Données de démo",
-    "disclaimer": "Projet indépendant, non affilié à Instagram ni à Meta."
+    "disclaimer": "Projet indépendant, non affilié à Instagram ni à Meta.",
+    "exportOf": "Export du {{date}}"
   },
   "home": {
     "title": "Qui ne te suit pas en retour ?",
@@ -13,7 +14,12 @@
     "chooseFile": "Choisir un fichier",
     "demo": "Essayer avec des données de démo",
     "trust": "Tes données ne quittent jamais ton appareil. Aucun mot de passe, aucun serveur.",
-    "sourceCode": "Voir le code source"
+    "sourceCode": "Voir le code source",
+    "restore": "Restaurer une sauvegarde Echo",
+    "backupDetectedTitle": "Sauvegarde Echo détectée",
+    "backupDetected": "« {{name}} » est une sauvegarde Echo, pas un export Instagram. Veux-tu restaurer ton historique à partir de ce fichier ?",
+    "restoreBackup": "Restaurer la sauvegarde",
+    "cancel": "Annuler"
   },
   "loading": {
     "title": "Analyse en cours…",
@@ -23,7 +29,8 @@
     "stepReading": "Lecture des listes",
     "stepComparing": "Comparaison des listes",
     "percent": "{{value, number}} %",
-    "offline": "Aucune donnée n'est envoyée sur Internet."
+    "offline": "Aucune donnée n'est envoyée sur Internet.",
+    "stepSaving": "Enregistrement de l'historique"
   },
   "error": {
     "fixTitle": "Pour corriger",
@@ -108,7 +115,8 @@
         "label": "Fans",
         "description": "Ils te suivent, tu ne les suis pas"
       }
-    }
+    },
+    "history": "Historique"
   },
   "whitelist": {
     "toggle": "Mettre {{username}} en liste blanche",
@@ -117,5 +125,46 @@
       "hide": "Liste blanche : masquée",
       "only": "Liste blanche : seule"
     }
+  },
+  "history": {
+    "title": "Historique",
+    "close": "Fermer l'historique",
+    "loading": "Chargement de l'historique…",
+    "storageError": "Impossible de lire l'historique sur cet appareil.",
+    "before": "Avant",
+    "after": "Après",
+    "snapshotOption_one": "{{date}} · {{count, number}} abonné",
+    "snapshotOption_other": "{{date}} · {{count, number}} abonnés",
+    "needTwo": "Il faut au moins deux exports pour comparer. Refais un export dans quelques semaines pour voir qui s'est désabonné.",
+    "sameSnapshot": "Choisis deux exports différents.",
+    "newFollowers": "Nouveaux abonnés",
+    "lostFollowers": "Ne te suivent plus",
+    "newTitle": "Nouveaux abonnés ({{count, number}})",
+    "lostTitle": "Ne te suivent plus ({{count, number}})",
+    "nobody": "Personne sur cette période.",
+    "lostNote": "Un compte supprimé, désactivé ou renommé apparaît aussi ici.",
+    "saved": "Exports enregistrés",
+    "savedItem": "{{followers, number}} abonnés · {{following, number}} abonnements",
+    "delete": "Supprimer",
+    "deleteLabel": "Supprimer l'export du {{date}}",
+    "confirmDelete": "Confirmer la suppression",
+    "cancel": "Annuler",
+    "backupTitle": "Sauvegarde",
+    "backupHint": "Un fichier JSON avec tous tes exports et ta liste blanche, à garder ou à réimporter sur un autre appareil.",
+    "backup": "Sauvegarder",
+    "restore": "Restaurer",
+    "backupDone": "Sauvegarde téléchargée.",
+    "restoreDone": "Sauvegarde restaurée : {{snapshots, number}} exports et {{whitelist, number}} comptes de liste blanche ajoutés.",
+    "restoreError": {
+      "INVALID_JSON": "Ce fichier est illisible : choisis le fichier .json créé par « Sauvegarder ».",
+      "NOT_A_BACKUP": "Ce fichier n'est pas une sauvegarde Echo.",
+      "UNSUPPORTED_VERSION": "Cette sauvegarde vient d'une version plus récente d'Echo : recharge la page puis réessaie.",
+      "INVALID_DATA": "Cette sauvegarde est abîmée : rien n'a été restauré.",
+      "STORAGE": "Impossible d'écrire sur cet appareil : le stockage est plein ou bloqué."
+    },
+    "dangerTitle": "Effacer les données",
+    "clearAll": "Tout effacer",
+    "clearAllHint": "Supprime tous les exports, la liste blanche et les réglages de cet appareil.",
+    "confirmClear": "Oui, tout effacer"
   }
 }

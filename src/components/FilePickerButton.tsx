@@ -6,9 +6,15 @@ interface FilePickerButtonProps {
   children: ReactNode;
   variant?: ButtonVariant;
   className?: string;
+  /** File types offered by the picker; defaults to an Instagram export (ZIP or JSON) */
+  accept?: string;
+  /** Several files at once (the followers and following JSON files) */
+  multiple?: boolean;
+  /** Lets tests and e2e specs target the hidden input */
+  inputTestId?: string;
 }
 
-const ACCEPT = '.zip,.json,application/zip,application/json';
+const EXPORT_TYPES = '.zip,.json,application/zip,application/json';
 
 // A real button (keyboard and screen reader friendly) that opens the native file picker
 export function FilePickerButton({
@@ -16,6 +22,9 @@ export function FilePickerButton({
   children,
   variant = 'primary',
   className,
+  accept = EXPORT_TYPES,
+  multiple = true,
+  inputTestId = 'file-input',
 }: FilePickerButtonProps) {
   const input = useRef<HTMLInputElement>(null);
 
@@ -31,10 +40,10 @@ export function FilePickerButton({
       <input
         ref={input}
         type="file"
-        accept={ACCEPT}
-        multiple
+        accept={accept}
+        multiple={multiple}
         hidden
-        data-testid="file-input"
+        data-testid={inputTestId}
         onChange={(event) => {
           const files = [...(event.target.files ?? [])];
           // Reset so that choosing the same file again still triggers a change

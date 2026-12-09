@@ -5,7 +5,15 @@ import { ErrorScreen } from './features/import/ErrorScreen.tsx';
 import { HomeScreen } from './features/import/HomeScreen.tsx';
 import { LoadingScreen } from './features/import/LoadingScreen.tsx';
 import { ResultsScreen } from './features/results/ResultsScreen.tsx';
+import { useHistoryStore } from './store/historyStore.ts';
 import { useImportStore } from './store/importStore.ts';
+
+// Restoring from the home screen (new device): merge the backup, then open the latest export
+async function restoreFromHome(file: File) {
+  const outcome = await useHistoryStore.getState().restore(file);
+  if (outcome.ok) await useImportStore.getState().openLatest();
+  return outcome;
+}
 
 // Two screens, no router: the import phase decides what is shown
 export function App() {
@@ -35,15 +43,29 @@ export function App() {
 
   return (
     <>
-      {phase.status === 'idle' ? <HomeScreen onFiles={onFiles} onDemo={loadDemo} /> : null}
-      {phase.status === 'loading' ? <LoadingScreen progress={phase.progress} /> : null}
+      {/* "starting": the saved history is being read, show nothing rather than a flash of Home */}
+      {phase.status === 'idle' ? (
+        <HomeScreen
+          onFiles={onFiles}
+          onDemo={loadDemo}
+          onRestore={restoreFromHome}
+          pendingBackup={phase.backup}
+          onDismissBackup={reset}
+        />
+      ) : null}
+      {phase.status === 'loading' ? (
+        <LoadingScreen progress={phase.progress} saving={phase.saving} />
+      ) : null}
       {phase.status === 'error' ? (
         <ErrorScreen error={phase.error} onFiles={onFiles} onHome={reset} />
       ) : null}
       {phase.status === 'ready' && comparison ? (
         <ResultsScreen
+          // A new key per export resets tabs, search and filters
+          key={phase.snapshotId ?? phase.source}
           comparison={comparison}
           isDemo={phase.source === 'demo'}
+          exportedAt={phase.exportedAt}
           onNewImport={reset}
         />
       ) : null}

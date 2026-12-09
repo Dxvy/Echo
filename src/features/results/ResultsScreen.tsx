@@ -1,4 +1,4 @@
-import { useDeferredValue, useMemo, useState } from 'react';
+import { lazy, Suspense, useDeferredValue, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BrandHeader } from '../../components/BrandHeader.tsx';
 import { buttonClass } from '../../components/button.ts';
@@ -17,14 +17,20 @@ import { CounterTabs } from './CounterTabs.tsx';
 import { ResultsToolbar } from './ResultsToolbar.tsx';
 import { PANEL_ID, tabId, type ResultTab } from './tabs.ts';
 
+// Loaded on demand: the history code stays out of the initial bundle
+const HistoryPanel = lazy(() => import('../history/HistoryPanel.tsx'));
+
 interface ResultsScreenProps {
   comparison: Comparison;
   isDemo: boolean;
+  /** Export date (ms) shown in the header; absent for the demo */
+  exportedAt?: number | undefined;
   onNewImport: () => void;
 }
 
-export function ResultsScreen({ comparison, isDemo, onNewImport }: ResultsScreenProps) {
-  const { t } = useTranslation();
+export function ResultsScreen({ comparison, isDemo, exportedAt, onNewImport }: ResultsScreenProps) {
+  const { t, i18n } = useTranslation();
+  const [historyOpen, setHistoryOpen] = useState(false);
   const heading = useFocusOnMount<HTMLHeadingElement>();
   const whitelisted = useWhitelistStore((state) => state.usernames);
   const toggleWhitelist = useWhitelistStore((state) => state.toggle);
@@ -71,14 +77,41 @@ export function ResultsScreen({ comparison, isDemo, onNewImport }: ResultsScreen
       {t('results.newImport')}
     </>
   );
+  const history = (
+    <>
+      <Icon name="history" className="size-5" />
+      {t('results.history')}
+    </>
+  );
+  // The demo is never saved, so it has no history to show
+  const canOpenHistory = !isDemo;
+  const openHistory = () => {
+    setHistoryOpen(true);
+  };
+
+  let subtitle: string | undefined;
+  if (isDemo) subtitle = t('app.demoData');
+  else if (exportedAt !== undefined) {
+    const date = new Intl.DateTimeFormat(i18n.language, {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+    subtitle = t('app.exportOf', { date: date.format(exportedAt) });
+  }
 
   return (
     <>
       <BrandHeader
-        {...(isDemo ? { subtitle: t('app.demoData') } : {})}
+        {...(subtitle ? { subtitle } : {})}
         actions={
-          // Wrapped: the button's own display class would override `hidden`
-          <div className="hidden lg:block">
+          // Wrapped: the buttons' own display class would override `hidden`
+          <div className="hidden gap-3 lg:flex">
+            {canOpenHistory ? (
+              <button type="button" className={buttonClass('quiet')} onClick={openHistory}>
+                {history}
+              </button>
+            ) : null}
             <button type="button" className={buttonClass('primary')} onClick={onNewImport}>
               {newImport}
             </button>
@@ -133,15 +166,30 @@ export function ResultsScreen({ comparison, isDemo, onNewImport }: ResultsScreen
         </section>
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 border-t border-border-subtle bg-surface px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 flex gap-3 border-t border-border-subtle bg-surface px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+        {canOpenHistory ? (
+          <button type="button" className={buttonClass('quiet', 'flex-1')} onClick={openHistory}>
+            {history}
+          </button>
+        ) : null}
         <button
           type="button"
-          className={buttonClass('quiet', 'w-full text-primary')}
+          className={buttonClass('quiet', 'flex-1 text-primary')}
           onClick={onNewImport}
         >
           {newImport}
         </button>
       </div>
+
+      <Suspense fallback={null}>
+        {historyOpen ? (
+          <HistoryPanel
+            onClose={() => {
+              setHistoryOpen(false);
+            }}
+          />
+        ) : null}
+      </Suspense>
     </>
   );
 }

@@ -13,11 +13,18 @@ afterAll(() => {
 });
 
 describe('database schema', () => {
-  it('is version 1 with a whitelist keyed by username and indexed by date', () => {
-    expect(db.verno).toBe(1);
-    const schema = db.whitelist.schema;
-    expect(schema.primKey.name).toBe('username');
-    expect(schema.indexes.map((index) => index.name)).toEqual(['addedAt']);
+  it('is version 2 with the whitelist, snapshots and settings tables', () => {
+    expect(db.verno).toBe(2);
+    expect(db.tables.map((table) => table.name).sort()).toEqual([
+      'settings',
+      'snapshots',
+      'whitelist',
+    ]);
+    expect(db.whitelist.schema.primKey.name).toBe('username');
+    expect(db.whitelist.schema.indexes.map((index) => index.name)).toEqual(['addedAt']);
+    expect(db.snapshots.schema.primKey.name).toBe('id');
+    expect(db.snapshots.schema.indexes.map((index) => index.name)).toEqual(['exportedAt']);
+    expect(db.settings.schema.primKey.name).toBe('key');
   });
 });
 

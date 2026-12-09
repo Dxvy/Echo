@@ -2,7 +2,8 @@
   "app": {
     "name": "Echo",
     "demoData": "Demo data",
-    "disclaimer": "Independent project, not affiliated with Instagram or Meta."
+    "disclaimer": "Independent project, not affiliated with Instagram or Meta.",
+    "exportOf": "Export from {{date}}"
   },
   "home": {
     "title": "Who doesn't follow you back?",
@@ -13,7 +14,12 @@
     "chooseFile": "Choose a file",
     "demo": "Try with demo data",
     "trust": "Your data never leaves your device. No password, no server.",
-    "sourceCode": "View the source code"
+    "sourceCode": "View the source code",
+    "restore": "Restore an Echo backup",
+    "backupDetectedTitle": "Echo backup detected",
+    "backupDetected": "“{{name}}” is an Echo backup, not an Instagram export. Restore your history from this file?",
+    "restoreBackup": "Restore the backup",
+    "cancel": "Cancel"
   },
   "loading": {
     "title": "Analyzing…",
@@ -23,7 +29,8 @@
     "stepReading": "Reading the lists",
     "stepComparing": "Comparing the lists",
     "percent": "{{value, number}}%",
-    "offline": "No data is sent over the Internet."
+    "offline": "No data is sent over the Internet.",
+    "stepSaving": "Saving the history"
   },
   "error": {
     "fixTitle": "How to fix it",
@@ -108,7 +115,8 @@
         "label": "Fans",
         "description": "They follow you, you don't follow them"
       }
-    }
+    },
+    "history": "History"
   },
   "whitelist": {
     "toggle": "Whitelist {{username}}",
@@ -117,5 +125,46 @@
       "hide": "Whitelist: hidden",
       "only": "Whitelist: only"
     }
+  },
+  "history": {
+    "title": "History",
+    "close": "Close the history",
+    "loading": "Loading the history…",
+    "storageError": "The history cannot be read on this device.",
+    "before": "Before",
+    "after": "After",
+    "snapshotOption_one": "{{date}} · {{count, number}} follower",
+    "snapshotOption_other": "{{date}} · {{count, number}} followers",
+    "needTwo": "Comparing needs at least two exports. Export again in a few weeks to see who unfollowed you.",
+    "sameSnapshot": "Pick two different exports.",
+    "newFollowers": "New followers",
+    "lostFollowers": "No longer follow you",
+    "newTitle": "New followers ({{count, number}})",
+    "lostTitle": "No longer follow you ({{count, number}})",
+    "nobody": "Nobody over this period.",
+    "lostNote": "A deleted, deactivated or renamed account also shows up here.",
+    "saved": "Saved exports",
+    "savedItem": "{{followers, number}} followers · {{following, number}} following",
+    "delete": "Delete",
+    "deleteLabel": "Delete the export from {{date}}",
+    "confirmDelete": "Confirm deletion",
+    "cancel": "Cancel",
+    "backupTitle": "Backup",
+    "backupHint": "A JSON file with all your exports and your whitelist, to keep or to import on another device.",
+    "backup": "Back up",
+    "restore": "Restore",
+    "backupDone": "Backup downloaded.",
+    "restoreDone": "Backup restored: {{snapshots, number}} exports and {{whitelist, number}} whitelisted accounts added.",
+    "restoreError": {
+      "INVALID_JSON": "This file is unreadable: pick the .json file created by “Back up”.",
+      "NOT_A_BACKUP": "This file is not an Echo backup.",
+      "UNSUPPORTED_VERSION": "This backup comes from a newer version of Echo: reload the page and try again.",
+      "INVALID_DATA": "This backup is damaged: nothing was restored.",
+      "STORAGE": "Nothing can be written on this device: storage is full or blocked."
+    },
+    "dangerTitle": "Erase data",
+    "clearAll": "Clear everything",
+    "clearAllHint": "Deletes every export, the whitelist and the settings from this device.",
+    "confirmClear": "Yes, clear everything"
   }
 }

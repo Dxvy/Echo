@@ -1,9 +1,14 @@
-import { act, render, screen, within } from '@testing-library/react';
+// A real IndexedDB in memory: imports are saved and reopened like in the browser
+import 'fake-indexeddb/auto';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { App } from './App.tsx';
+import { createBackup } from './core/backup.ts';
 import { parseExport } from './core/parser.ts';
+import type { Snapshot } from './core/types.ts';
+import { clearAllData, saveSnapshot } from './db/snapshotRepository.ts';
 import { useImportStore } from './store/importStore.ts';
 import { toErrorInfo } from './workers/runParse.ts';
 
@@ -36,7 +41,17 @@ async function upload(name: string) {
   return user;
 }
 
-beforeEach(() => {
+const saved: Snapshot = {
+  id: 'dec',
+  exportedAt: Date.UTC(2026, 11, 4, 12),
+  createdAt: 0,
+  followers: [{ username: 'ana' }],
+  following: [{ username: 'ana' }, { username: 'ben' }],
+  extras: {},
+};
+
+beforeEach(async () => {
+  await clearAllData();
   act(() => {
     useImportStore.getState().reset();
   });
@@ -171,10 +186,136 @@ describe('App', () => {
 
   it('shows the loading screen while the worker runs', () => {
     act(() => {
-      useImportStore.setState({ phase: { status: 'loading', progress: 0.5 } });
+      useImportStore.setState({ phase: { status: 'loading', progress: 0.5, saving: false } });
     });
     render(<App />);
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '50');
     expect(screen.getByRole('status')).toHaveTextContent('Analyse en cours…');
+  });
+
+  it('shows nothing while starting, then reopens the latest saved export', async () => {
+    await saveSnapshot(saved);
+    act(() => {
+      useImportStore.setState({ phase: { status: 'starting' } });
+    });
+    render(<App />);
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+
+    await act(() => useImportStore.getState().start());
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+      '1Sens unique',
+      '1Mutuels',
+      '0Fans',
+    ]);
+    expect(screen.getByText('Export du 4 déc. 2026')).toBeInTheDocument();
+  });
+
+  it('saves each import and shows its export date', async () => {
+    await upload('nominal');
+    expect(await screen.findByText(/^Export du \d{1,2} nov\. 2023$/)).toBeInTheDocument();
+  });
+
+  it('opens the history panel from the results without leaving them', async () => {
+    const user = await upload('nominal');
+    await user.click(
+      within(await screen.findByRole('banner')).getByRole('button', { name: 'Historique' }),
+    );
+
+    const dialog = await screen.findByRole('dialog', { name: 'Historique' });
+    expect(await within(dialog).findByText(/Il faut au moins deux exports/)).toBeInTheDocument();
+    expect(screen.getAllByRole('tab')).toHaveLength(3);
+
+    await user.click(within(dialog).getByRole('button', { name: "Fermer l'historique" }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('has no history in the demo, which is never saved', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Essayer avec des données de démo' }));
+    expect(screen.queryByRole('button', { name: 'Historique' })).not.toBeInTheDocument();
+  });
+
+  it('restores a backup from the home screen and opens the latest export', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const backup = createBackup([saved], [], 0);
+    await user.upload(
+      screen.getByTestId('backup-input'),
+      new File([JSON.stringify(backup)], 'echo-backup.json', { type: 'application/json' }),
+    );
+    expect(await screen.findByText('Export du 4 déc. 2026')).toBeInTheDocument();
+  });
+
+  it('explains on the home screen why a backup cannot be restored', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.upload(
+      screen.getByTestId('backup-input'),
+      new File(['not json'], 'echo-backup.json', { type: 'application/json' }),
+    );
+    expect(await screen.findByText(/Ce fichier est illisible/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: HOME_TITLE })).toBeInTheDocument();
+  });
+
+  it('recognizes an Echo backup dropped as an export and offers to restore it', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const backup = new File(
+      [JSON.stringify(createBackup([saved], [], 0))],
+      'echo-backup-2026-12-09.json',
+      {
+        type: 'application/json',
+      },
+    );
+    fireEvent.drop(screen.getByTestId('drop-zone'), { dataTransfer: { files: [backup] } });
+
+    const title = await screen.findByRole('heading', { name: 'Sauvegarde Echo détectée' });
+    expect(title).toHaveFocus();
+    expect(
+      screen.getByText(
+        /« echo-backup-2026-12-09\.json » est une sauvegarde Echo, pas un export Instagram/,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId('drop-zone')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Restaurer la sauvegarde' }));
+    expect(await screen.findByText('Export du 4 déc. 2026')).toBeInTheDocument();
+  });
+
+  it('goes back to the drop zone when the restore proposal is cancelled', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.upload(
+      screen.getByTestId('file-input'),
+      new File(['{"format":"echo-backup","version":1}'], 'echo-backup.json', {
+        type: 'application/json',
+      }),
+    );
+    await user.click(await screen.findByRole('button', { name: 'Annuler' }));
+    expect(screen.getByTestId('drop-zone')).toBeInTheDocument();
+  });
+
+  it('explains why a detected backup cannot be restored, and keeps the proposal', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.upload(
+      screen.getByTestId('file-input'),
+      new File(['{"format":"echo-backup","version":1,"snapshots":"nope"}'], 'echo-backup.json', {
+        type: 'application/json',
+      }),
+    );
+    await user.click(await screen.findByRole('button', { name: 'Restaurer la sauvegarde' }));
+    expect(
+      await screen.findByText("Cette sauvegarde est abîmée : rien n'a été restauré."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Sauvegarde Echo détectée' })).toBeInTheDocument();
+  });
+
+  it('places the restore link right under the demo button', () => {
+    render(<App />);
+    const demo = screen.getByRole('button', { name: 'Essayer avec des données de démo' });
+    const restore = screen.getByRole('button', { name: 'Restaurer une sauvegarde Echo' });
+    expect(demo.nextElementSibling).toBe(restore);
   });
 });

@@ -14,6 +14,15 @@ const SCREENS: Record<string, (page: Page) => Promise<void>> = {
     await page.getByRole('button', { name: 'Essayer avec des données de démo' }).click();
     await expect(page.getByRole('tablist')).toBeVisible();
   },
+  history: async (page) => {
+    await importZip(page, 'nominal');
+    await expect(page.getByRole('tablist')).toBeVisible();
+    await page.getByRole('button', { name: 'Nouvel import' }).locator('visible=true').click();
+    await importZip(page, 'multi-file');
+    await expect(page.getByRole('tab', { name: /10\s*Mutuels/ })).toBeVisible();
+    await page.getByRole('button', { name: 'Historique' }).locator('visible=true').click();
+    await expect(page.getByRole('dialog', { name: 'Historique' })).toBeVisible();
+  },
   error: async (page) => {
     await importZip(page, 'html-export');
     await expect(

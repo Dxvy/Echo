@@ -74,6 +74,14 @@ describe('LoadingScreen', () => {
   });
 });
 
+describe('LoadingScreen while saving', () => {
+  it('shows the history being saved once parsing is done', () => {
+    render(<LoadingScreen progress={1} saving />);
+    expect(screen.getByText("Enregistrement de l'historique")).toBeInTheDocument();
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
+  });
+});
+
 describe('ErrorScreen', () => {
   const renderError = (error: ImportErrorInfo) =>
     render(<ErrorScreen error={error} onFiles={vi.fn()} onHome={vi.fn()} />);
