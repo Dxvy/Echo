@@ -1,6 +1,6 @@
 // A real IndexedDB in memory: imports are saved and reopened like in the browser
 import 'fake-indexeddb/auto';
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -256,5 +256,66 @@ describe('App', () => {
     );
     expect(await screen.findByText(/Ce fichier est illisible/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: HOME_TITLE })).toBeInTheDocument();
+  });
+
+  it('recognizes an Echo backup dropped as an export and offers to restore it', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const backup = new File(
+      [JSON.stringify(createBackup([saved], [], 0))],
+      'echo-backup-2026-12-09.json',
+      {
+        type: 'application/json',
+      },
+    );
+    fireEvent.drop(screen.getByTestId('drop-zone'), { dataTransfer: { files: [backup] } });
+
+    const title = await screen.findByRole('heading', { name: 'Sauvegarde Echo détectée' });
+    expect(title).toHaveFocus();
+    expect(
+      screen.getByText(
+        /« echo-backup-2026-12-09\.json » est une sauvegarde Echo, pas un export Instagram/,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId('drop-zone')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Restaurer la sauvegarde' }));
+    expect(await screen.findByText('Export du 4 déc. 2026')).toBeInTheDocument();
+  });
+
+  it('goes back to the drop zone when the restore proposal is cancelled', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.upload(
+      screen.getByTestId('file-input'),
+      new File(['{"format":"echo-backup","version":1}'], 'echo-backup.json', {
+        type: 'application/json',
+      }),
+    );
+    await user.click(await screen.findByRole('button', { name: 'Annuler' }));
+    expect(screen.getByTestId('drop-zone')).toBeInTheDocument();
+  });
+
+  it('explains why a detected backup cannot be restored, and keeps the proposal', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.upload(
+      screen.getByTestId('file-input'),
+      new File(['{"format":"echo-backup","version":1,"snapshots":"nope"}'], 'echo-backup.json', {
+        type: 'application/json',
+      }),
+    );
+    await user.click(await screen.findByRole('button', { name: 'Restaurer la sauvegarde' }));
+    expect(
+      await screen.findByText("Cette sauvegarde est abîmée : rien n'a été restauré."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Sauvegarde Echo détectée' })).toBeInTheDocument();
+  });
+
+  it('places the restore link right under the demo button', () => {
+    render(<App />);
+    const demo = screen.getByRole('button', { name: 'Essayer avec des données de démo' });
+    const restore = screen.getByRole('button', { name: 'Restaurer une sauvegarde Echo' });
+    expect(demo.nextElementSibling).toBe(restore);
   });
 });

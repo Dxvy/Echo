@@ -15,8 +15,11 @@
     "demo": "Essayer avec des données de démo",
     "trust": "Tes données ne quittent jamais ton appareil. Aucun mot de passe, aucun serveur.",
     "sourceCode": "Voir le code source",
-    "restoreQuestion": "Tu as une sauvegarde Echo ?",
-    "restore": "Restaurer une sauvegarde"
+    "restore": "Restaurer une sauvegarde Echo",
+    "backupDetectedTitle": "Sauvegarde Echo détectée",
+    "backupDetected": "« {{name}} » est une sauvegarde Echo, pas un export Instagram. Veux-tu restaurer ton historique à partir de ce fichier ?",
+    "restoreBackup": "Restaurer la sauvegarde",
+    "cancel": "Annuler"
   },
   "loading": {
     "title": "Analyse en cours…",

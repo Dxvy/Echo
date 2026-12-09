@@ -45,7 +45,13 @@ export function App() {
     <>
       {/* "starting": the saved history is being read, show nothing rather than a flash of Home */}
       {phase.status === 'idle' ? (
-        <HomeScreen onFiles={onFiles} onDemo={loadDemo} onRestore={restoreFromHome} />
+        <HomeScreen
+          onFiles={onFiles}
+          onDemo={loadDemo}
+          onRestore={restoreFromHome}
+          pendingBackup={phase.backup}
+          onDismissBackup={reset}
+        />
       ) : null}
       {phase.status === 'loading' ? (
         <LoadingScreen progress={phase.progress} saving={phase.saving} />

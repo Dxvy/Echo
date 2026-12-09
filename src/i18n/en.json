@@ -15,8 +15,11 @@
     "demo": "Try with demo data",
     "trust": "Your data never leaves your device. No password, no server.",
     "sourceCode": "View the source code",
-    "restoreQuestion": "Have an Echo backup?",
-    "restore": "Restore a backup"
+    "restore": "Restore an Echo backup",
+    "backupDetectedTitle": "Echo backup detected",
+    "backupDetected": "“{{name}}” is an Echo backup, not an Instagram export. Restore your history from this file?",
+    "restoreBackup": "Restore the backup",
+    "cancel": "Cancel"
   },
   "loading": {
     "title": "Analyzing…",

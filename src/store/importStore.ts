@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { isBackupFile } from '../core/backup.ts';
 import { createDemoExport } from '../core/demo.ts';
 import { createSnapshot } from '../core/snapshot.ts';
 import type { ParsedExport, Snapshot } from '../core/types.ts';
@@ -10,7 +11,8 @@ import type { ImportErrorInfo } from '../workers/protocol.ts';
 // Which screen to show: nothing yet (starting), Home (idle), Loading, Error or Results (ready)
 export type ImportPhase =
   | { status: 'starting' }
-  | { status: 'idle' }
+  /** Home; `backup` is an Echo backup the user dropped instead of an export, awaiting a decision */
+  | { status: 'idle'; backup?: File }
   | { status: 'loading'; progress: number; saving: boolean }
   | { status: 'error'; error: ImportErrorInfo }
   | {
@@ -70,7 +72,15 @@ export const useImportStore = create<ImportStore>()((set, get) => ({
 
   importFiles: async (files) => {
     if (files.length === 0 || get().phase.status === 'loading') return;
+    // Loading first, synchronously: a second import started meanwhile is ignored
     set({ phase: { status: 'loading', progress: 0, saving: false } });
+
+    // An Echo backup dropped by mistake: offer to restore it rather than failing as an export
+    const [first] = files;
+    if (files.length === 1 && first && (await isBackupFile(first))) {
+      set({ phase: { status: 'idle', backup: first } });
+      return;
+    }
 
     const outcome = await parseInWorker(files, (progress) => {
       set({ phase: { status: 'loading', progress, saving: false } });

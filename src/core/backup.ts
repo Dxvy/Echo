@@ -45,6 +45,20 @@ export function createBackup(
 export const backupFileName = (now: number) =>
   `echo-backup-${new Date(now).toISOString().slice(0, 10)}.json`;
 
+// Echo writes "format" first, but a backup edited by hand may move it: look at the start only
+const BACKUP_MARKER = /"format"\s*:\s*"echo-backup"/;
+const SNIFF_BYTES = 4096;
+
+/** Cheap check on the beginning of a file; parseBackup still validates everything */
+export function looksLikeBackup(head: string): boolean {
+  return head.trimStart().startsWith('{') && BACKUP_MARKER.test(head);
+}
+
+/** Tells an Echo backup from an Instagram export without reading the whole file */
+export async function isBackupFile(file: Blob): Promise<boolean> {
+  return looksLikeBackup(await file.slice(0, SNIFF_BYTES).text());
+}
+
 /** Parses and validates a backup file; every field is checked before anything is restored */
 export function parseBackup(text: string): Backup {
   let data: unknown;

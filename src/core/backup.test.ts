@@ -3,6 +3,8 @@ import {
   BackupError,
   backupFileName,
   createBackup,
+  isBackupFile,
+  looksLikeBackup,
   parseBackup,
   type BackupErrorCode,
 } from './backup.ts';
@@ -101,5 +103,35 @@ describe('parseBackup validation', () => {
 
   it('describes the error in its message', () => {
     expect(() => parseBackup(backupText({ version: 9 }))).toThrow('UNSUPPORTED_VERSION: 9');
+  });
+});
+
+describe('backup detection', () => {
+  const backup = JSON.stringify(createBackup([snapshot], whitelist, 0));
+
+  it.each([
+    ['a backup written by Echo', backup],
+    ['a pretty-printed backup', JSON.stringify(createBackup([], [], 0), null, 2)],
+    ['a backup with reordered keys', '{ "version": 1,\n  "format" : "echo-backup" }'],
+  ])('recognizes %s', (_case, text) => {
+    expect(looksLikeBackup(text)).toBe(true);
+  });
+
+  it.each([
+    ['an Instagram followers file', '[{"title":"","string_list_data":[]}]'],
+    ['an Instagram following file', '{"relationships_following":[]}'],
+    ['another JSON with the word', '{"note":"echo-backup"}'],
+    ['plain text', 'format: echo-backup'],
+  ])('ignores %s', (_case, text) => {
+    expect(looksLikeBackup(text)).toBe(false);
+  });
+
+  it('only reads the beginning of a file', async () => {
+    expect(await isBackupFile(new File([backup], 'echo-backup.json'))).toBe(true);
+    expect(
+      await isBackupFile(new File([new Uint8Array([0x50, 0x4b, 0x03, 0x04])], 'export.zip')),
+    ).toBe(false);
+    const late = `{"padding":"${'x'.repeat(5000)}","format":"echo-backup"}`;
+    expect(await isBackupFile(new File([late], 'odd.json'))).toBe(false);
   });
 });

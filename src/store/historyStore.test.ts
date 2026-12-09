@@ -61,6 +61,7 @@ describe('historyStore', () => {
   it('clears everything and goes back to the home screen', async () => {
     await saveSnapshot(snapshot('a', 100));
     await addToWhitelist('ana', 1);
+    await db.settings.put({ key: 'textSize', value: 'large' });
     useWhitelistStore.setState({ usernames: new Set(['ana']) });
     useImportStore.getState().loadDemo();
 
@@ -69,6 +70,7 @@ describe('historyStore', () => {
     expect(ids()).toEqual([]);
     expect(await db.snapshots.count()).toBe(0);
     expect(await db.whitelist.count()).toBe(0);
+    expect(await db.settings.count()).toBe(0);
     expect(useWhitelistStore.getState().usernames.size).toBe(0);
     expect(useImportStore.getState().phase).toEqual({ status: 'idle' });
   });

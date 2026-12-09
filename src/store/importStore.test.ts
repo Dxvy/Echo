@@ -113,6 +113,21 @@ describe('importFiles', () => {
     });
   });
 
+  it('offers to restore an Echo backup instead of importing it', async () => {
+    useImportStore.getState().reset();
+    const backup = new File(['{"format":"echo-backup","version":1}'], 'echo-backup.json');
+    await useImportStore.getState().importFiles([backup]);
+
+    expect(useImportStore.getState().phase).toEqual({ status: 'idle', backup });
+    expect(parse).not.toHaveBeenCalled();
+  });
+
+  it('imports a backup-looking file normally when other files come with it', async () => {
+    const backup = new File(['{"format":"echo-backup"}'], 'echo-backup.json');
+    await useImportStore.getState().importFiles([backup, file]);
+    expect(parse).toHaveBeenCalledOnce();
+  });
+
   it('shows the stored copy when the same export was already imported', async () => {
     save.mockResolvedValue({ snapshot: stored, created: false, first: false });
     await useImportStore.getState().importFiles([file]);

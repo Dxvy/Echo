@@ -82,6 +82,25 @@ test('deletes an export, then clears everything back to the home screen', async 
   await expect(page.getByRole('heading', { name: HOME_TITLE })).toBeVisible();
 });
 
+test('recognizes a backup dropped in the export zone and offers to restore it', async ({
+  page,
+}) => {
+  await importTwoExports(page);
+  const dialog = await openHistory(page);
+  const downloading = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'Sauvegarder' }).click();
+  const backupPath = test.info().outputPath('backup.json');
+  await (await downloading).saveAs(backupPath);
+  await dialog.getByRole('button', { name: 'Tout effacer' }).click();
+  await dialog.getByRole('button', { name: 'Oui, tout effacer' }).click();
+
+  // The backup goes through the export picker by mistake
+  await page.getByTestId('file-input').setInputFiles(backupPath);
+  await expect(page.getByRole('heading', { name: 'Sauvegarde Echo détectée' })).toBeFocused();
+  await page.getByRole('button', { name: 'Restaurer la sauvegarde' }).click();
+  await expect(tab(page, 'Mutuels')).toHaveText(/10\s*Mutuels/);
+});
+
 test('downloads a backup and restores it on an empty device', async ({ page }) => {
   await importTwoExports(page);
   const dialog = await openHistory(page);
