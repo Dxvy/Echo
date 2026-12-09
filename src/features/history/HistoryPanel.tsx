@@ -5,10 +5,14 @@ import { ConfirmButton } from '../../components/ConfirmButton.tsx';
 import { downloadFile } from '../../components/download.ts';
 import { FilePickerButton } from '../../components/FilePickerButton.tsx';
 import { Icon } from '../../components/Icon.tsx';
+import { ReciprocityCard } from '../../components/ReciprocityCard.tsx';
+import { compare } from '../../core/compare.ts';
 import { diffSnapshots } from '../../core/diff.ts';
 import { profileUrl } from '../../core/profile.ts';
+import { evolution } from '../../core/stats.ts';
 import type { Account, Snapshot } from '../../core/types.ts';
 import { useHistoryStore } from '../../store/historyStore.ts';
+import { EvolutionChart } from './EvolutionChart.tsx';
 
 interface HistoryPanelProps {
   onClose: () => void;
@@ -55,7 +59,7 @@ export function HistoryPanel({ onClose }: HistoryPanelProps) {
   };
 
   // The two latest exports by default; a deleted selection falls back to them
-  const list = snapshots ?? [];
+  const list = useMemo(() => snapshots ?? [], [snapshots]);
   const after = list.find((s) => s.id === afterId) ?? list.at(-1);
   const before = list.find((s) => s.id === beforeId) ?? list.at(-2);
   const diff = useMemo(
@@ -83,6 +87,7 @@ export function HistoryPanel({ onClose }: HistoryPanelProps) {
   };
 
   const shown = view === 'lost' ? diff?.lostFollowers : diff?.newFollowers;
+  const points = useMemo(() => evolution(list), [list]);
 
   return (
     <dialog
@@ -137,30 +142,37 @@ export function HistoryPanel({ onClose }: HistoryPanelProps) {
             </div>
 
             {diff ? (
-              <>
-                <div className="grid grid-cols-2 gap-3">
-                  <DiffCard
-                    icon="plus"
-                    label={t('history.newFollowers')}
-                    count={diff.newFollowers.length}
-                    pressed={view === 'new'}
-                    tone="mutual"
-                    onClick={() => {
-                      setView('new');
-                    }}
-                  />
-                  <DiffCard
-                    icon="minus"
-                    label={t('history.lostFollowers')}
-                    count={diff.lostFollowers.length}
-                    pressed={view === 'lost'}
-                    tone="one-way"
-                    onClick={() => {
-                      setView('lost');
-                    }}
-                  />
-                </div>
+              <div className="grid grid-cols-2 gap-3">
+                <DiffCard
+                  icon="plus"
+                  label={t('history.newFollowers')}
+                  count={diff.newFollowers.length}
+                  pressed={view === 'new'}
+                  tone="mutual"
+                  onClick={() => {
+                    setView('new');
+                  }}
+                />
+                <DiffCard
+                  icon="minus"
+                  label={t('history.lostFollowers')}
+                  count={diff.lostFollowers.length}
+                  pressed={view === 'lost'}
+                  tone="one-way"
+                  onClick={() => {
+                    setView('lost');
+                  }}
+                />
+              </div>
+            ) : null}
 
+            <EvolutionChart points={points} />
+            {after ? (
+              <ReciprocityCard comparison={compare(after.followers, after.following)} />
+            ) : null}
+
+            {diff ? (
+              <>
                 <h3 className="text-xl font-bold">
                   {view === 'lost'
                     ? t('history.lostTitle', { count: diff.lostFollowers.length })

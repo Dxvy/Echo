@@ -12,6 +12,7 @@ const PATHS = {
   fan: ['M17 7 7 17', 'M16 17H7V8'],
   warning: ['M12 3 2 20h20L12 3z', 'M12 10v4', 'M12 17v.01'],
   plus: ['M12 5v14', 'M5 12h14'],
+  download: ['M12 4v11', 'm7 10 5 5 5-5', 'M5 20h14'],
   minus: ['M5 12h14'],
   close: ['M6 6l12 12', 'M18 6 6 18'],
   history: ['M3 12a9 9 0 1 0 3-6.7', 'M3 4v4h4', 'M12 8v4l3 2'],
