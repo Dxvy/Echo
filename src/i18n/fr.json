@@ -75,6 +75,20 @@
     "accounts_one": "{{count, number}} compte",
     "accounts_other": "{{count, number}} comptes",
     "empty": "Aucun compte dans cette catégorie.",
+    "emptyWhitelist": "Aucun compte de cette catégorie n'est dans ta liste blanche.",
+    "noMatch": "Aucun compte ne correspond à « {{query}} ».",
+    "hiddenByWhitelist_one": "{{count, number}} masqué par la liste blanche",
+    "hiddenByWhitelist_other": "{{count, number}} masqués par la liste blanche",
+    "search": {
+      "label": "Rechercher un compte",
+      "placeholder": "Rechercher un compte"
+    },
+    "sort": {
+      "label": "Trier les comptes",
+      "oldest": "Plus anciens",
+      "newest": "Plus récents",
+      "alphabetical": "De A à Z"
+    },
     "columnAccount": "Compte",
     "columnSince": "Suivi depuis",
     "columnActions": "Actions",
@@ -94,6 +108,14 @@
         "label": "Fans",
         "description": "Ils te suivent, tu ne les suis pas"
       }
+    }
+  },
+  "whitelist": {
+    "toggle": "Mettre {{username}} en liste blanche",
+    "filter": {
+      "all": "Liste blanche : tout afficher",
+      "hide": "Liste blanche : masquée",
+      "only": "Liste blanche : seule"
     }
   }
 }

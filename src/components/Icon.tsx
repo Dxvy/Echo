@@ -12,6 +12,9 @@ const PATHS = {
   fan: ['M17 7 7 17', 'M16 17H7V8'],
   warning: ['M12 3 2 20h20L12 3z', 'M12 10v4', 'M12 17v.01'],
   plus: ['M12 5v14', 'M5 12h14'],
+  search: ['M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z', 'm20 20-4-4'],
+  star: ['M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z'],
+  sort: ['M7 4v16', 'm3 16 4 4 4-4', 'M13 6h8', 'M13 12h6', 'M13 18h4'],
 } as const;
 
 export type IconName = keyof typeof PATHS;
@@ -19,14 +22,16 @@ export type IconName = keyof typeof PATHS;
 interface IconProps {
   name: IconName;
   className?: string;
+  /** Fills the shape, e.g. a star once the account is whitelisted */
+  filled?: boolean;
 }
 
-export function Icon({ name, className = 'size-6' }: IconProps) {
+export function Icon({ name, className = 'size-6', filled = false }: IconProps) {
   return (
     <svg
       viewBox="0 0 24 24"
       className={className}
-      fill="none"
+      fill={filled ? 'currentColor' : 'none'}
       stroke="currentColor"
       strokeWidth="2"
       strokeLinecap="round"

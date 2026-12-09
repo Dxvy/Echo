@@ -7,13 +7,22 @@ import type { Account } from '../../core/types.ts';
 
 interface AccountListProps {
   accounts: readonly Account[];
+  whitelisted: ReadonlySet<string>;
+  onToggleWhitelist: (username: string) => void;
+  /** Shown instead of the list when it is empty (no account, no match, empty whitelist) */
+  emptyMessage: string;
 }
 
 // Rows are 4.5rem tall; this is only the first guess, each row is then measured
 const ESTIMATED_ROW_HEIGHT = 72;
 
 // Virtualized on the page scroll: smooth with thousands of accounts, natural on mobile
-export function AccountList({ accounts }: AccountListProps) {
+export function AccountList({
+  accounts,
+  whitelisted,
+  onToggleWhitelist,
+  emptyMessage,
+}: AccountListProps) {
   const { t, i18n } = useTranslation();
   const [scrollMargin, setScrollMargin] = useState(0);
 
@@ -38,7 +47,7 @@ export function AccountList({ accounts }: AccountListProps) {
   );
 
   if (accounts.length === 0) {
-    return <p className="px-4 py-8 text-center text-muted lg:px-6">{t('results.empty')}</p>;
+    return <p className="px-4 py-8 text-center text-muted lg:px-6">{emptyMessage}</p>;
   }
 
   return (
@@ -52,6 +61,7 @@ export function AccountList({ accounts }: AccountListProps) {
         if (!account) return null;
         const date =
           account.timestamp === undefined ? undefined : new Date(account.timestamp * 1000);
+        const isWhitelisted = whitelisted.has(account.username);
 
         return (
           <li
@@ -60,7 +70,7 @@ export function AccountList({ accounts }: AccountListProps) {
             data-index={item.index}
             aria-setsize={accounts.length}
             aria-posinset={item.index + 1}
-            className="absolute inset-x-0 top-0 grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-3 border-b border-border-subtle py-3 lg:grid-cols-[2.75rem_minmax(0,1fr)_14rem_5rem] lg:px-6"
+            className="absolute inset-x-0 top-0 grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-3 border-b border-border-subtle py-3 lg:grid-cols-[2.75rem_minmax(0,1fr)_14rem_7rem] lg:px-6"
             style={{ transform: `translateY(${String(item.start - scrollMargin)}px)` }}
           >
             <span
@@ -83,15 +93,30 @@ export function AccountList({ accounts }: AccountListProps) {
               {date ? shortDate.format(date) : t('results.unknownDate')}
             </span>
 
-            <a
-              href={profileUrl(account.username)}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={t('results.openProfile', { username: account.username })}
-              className="flex size-touch items-center justify-center justify-self-end rounded-control text-primary hover:bg-primary-tint"
-            >
-              <Icon name="external" />
-            </a>
+            <span className="flex justify-self-end gap-1">
+              <button
+                type="button"
+                aria-pressed={isWhitelisted}
+                aria-label={t('whitelist.toggle', { username: account.username })}
+                onClick={() => {
+                  onToggleWhitelist(account.username);
+                }}
+                className={`flex size-touch items-center justify-center rounded-control hover:bg-surface ${
+                  isWhitelisted ? 'text-primary' : 'text-muted'
+                }`}
+              >
+                <Icon name="star" filled={isWhitelisted} />
+              </button>
+              <a
+                href={profileUrl(account.username)}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t('results.openProfile', { username: account.username })}
+                className="flex size-touch items-center justify-center rounded-control text-primary hover:bg-primary-tint"
+              >
+                <Icon name="external" />
+              </a>
+            </span>
           </li>
         );
       })}
