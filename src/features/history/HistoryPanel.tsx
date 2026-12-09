@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { buttonClass } from '../../components/button.ts';
 import { ConfirmButton } from '../../components/ConfirmButton.tsx';
@@ -32,6 +32,23 @@ export function HistoryPanel({ onClose }: HistoryPanelProps) {
   const [afterId, setAfterId] = useState<string>();
   const [view, setView] = useState<DiffView>('lost');
   const [message, setMessage] = useState('');
+
+  // After a deletion, focus goes to the next export's button, else the previous one, else the
+  // backup heading: never back to <body>, which would lose keyboard and screen reader users
+  const savedList = useRef<HTMLUListElement>(null);
+  const backupHeading = useRef<HTMLHeadingElement>(null);
+  const removedAt = useRef<number | null>(null);
+  useEffect(() => {
+    const index = removedAt.current;
+    if (index === null) return;
+    removedAt.current = null;
+    const buttons = [...(savedList.current?.querySelectorAll('li') ?? [])].map((item) =>
+      item.querySelector('button'),
+    );
+    const target = buttons[Math.min(index, buttons.length - 1)];
+    if (target) target.focus();
+    else backupHeading.current?.focus();
+  }, [snapshots]);
 
   useEffect(() => {
     void load();
@@ -153,7 +170,9 @@ export function HistoryPanel({ onClose }: HistoryPanelProps) {
       ) : null}
 
       <section className="flex flex-col gap-3">
-        <h3 className="text-xl font-bold">{t('history.backupTitle')}</h3>
+        <h3 ref={backupHeading} tabIndex={-1} className="text-xl font-bold">
+          {t('history.backupTitle')}
+        </h3>
         <p className="text-muted">{t('history.backupHint')}</p>
         <div className="grid grid-cols-2 gap-3">
           <button type="button" className={buttonClass('secondary')} onClick={() => void backup()}>
@@ -179,8 +198,8 @@ export function HistoryPanel({ onClose }: HistoryPanelProps) {
       {list.length > 0 ? (
         <section className="flex flex-col gap-3">
           <h3 className="text-xl font-bold">{t('history.saved')}</h3>
-          <ul className="flex flex-col">
-            {[...list].reverse().map((snapshot) => (
+          <ul ref={savedList} className="flex flex-col">
+            {[...list].reverse().map((snapshot, index) => (
               <li
                 key={snapshot.id}
                 className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle py-3"
@@ -198,7 +217,10 @@ export function HistoryPanel({ onClose }: HistoryPanelProps) {
                   label={t('history.deleteLabel', { date: formatDate(snapshot) })}
                   confirmLabel={t('history.confirmDelete')}
                   cancelLabel={t('history.cancel')}
-                  onConfirm={() => void remove(snapshot.id)}
+                  onConfirm={() => {
+                    removedAt.current = index;
+                    void remove(snapshot.id);
+                  }}
                 >
                   {t('history.delete')}
                 </ConfirmButton>

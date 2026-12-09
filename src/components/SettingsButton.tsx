@@ -1,6 +1,7 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from './Icon.tsx';
+import { LazyBoundary } from './LazyBoundary.tsx';
 
 // Loaded on demand: the settings code stays out of the initial bundle
 const SettingsPanel = lazy(() => import('../features/settings/SettingsPanel.tsx'));
@@ -21,7 +22,7 @@ export function SettingsButton() {
       >
         <Icon name="settings" />
       </button>
-      <Suspense fallback={null}>
+      <LazyBoundary>
         {open ? (
           <SettingsPanel
             onClose={() => {
@@ -29,7 +30,7 @@ export function SettingsButton() {
             }}
           />
         ) : null}
-      </Suspense>
+      </LazyBoundary>
     </>
   );
 }

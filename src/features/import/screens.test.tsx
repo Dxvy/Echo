@@ -67,7 +67,7 @@ describe('LoadingScreen', () => {
     [0.4, 40, 'Lecture des listes'],
     [1, 100, 'Comparaison des listes'],
   ])('at %s shows %s%% and the current step', (progress, percent, step) => {
-    render(<LoadingScreen progress={progress} />);
+    render(<LoadingScreen progress={progress} onCancel={vi.fn()} />);
     const bar = screen.getByRole('progressbar', { name: "Progression de l'analyse" });
     expect(bar).toHaveAttribute('aria-valuenow', String(percent));
     expect(screen.getByText(step)).toBeInTheDocument();
@@ -77,9 +77,23 @@ describe('LoadingScreen', () => {
 
 describe('LoadingScreen while saving', () => {
   it('shows the history being saved once parsing is done', () => {
-    render(<LoadingScreen progress={1} saving />);
+    render(<LoadingScreen progress={1} saving onCancel={vi.fn()} />);
     expect(screen.getByText("Enregistrement de l'historique")).toBeInTheDocument();
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
+  });
+});
+
+describe('LoadingScreen cancel', () => {
+  it('lets the user stop the analysis', async () => {
+    const onCancel = vi.fn();
+    render(<LoadingScreen progress={0.4} onCancel={onCancel} />);
+    await userEvent.setup().click(screen.getByRole('button', { name: "Annuler l'analyse" }));
+    expect(onCancel).toHaveBeenCalledOnce();
+  });
+
+  it('no longer offers to cancel once the export is being saved', () => {
+    render(<LoadingScreen progress={1} saving onCancel={vi.fn()} />);
+    expect(screen.queryByRole('button', { name: "Annuler l'analyse" })).not.toBeInTheDocument();
   });
 });
 
@@ -91,6 +105,27 @@ describe('ErrorScreen', () => {
     renderError({ code: 'HTML_EXPORT', missing: [] });
     await userEvent.setup().click(screen.getByRole('button', { name: 'Revoir le tutoriel' }));
     expect(screen.getByRole('dialog', { name: "Tutoriel d'export" })).toBeInTheDocument();
+  });
+
+  it('explains an export too large, with its size', () => {
+    renderError({
+      code: 'TOO_LARGE',
+      missing: [],
+      file: 'Downloads/instagram-all.zip',
+      bytes: 2_400_000_000,
+    });
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Export trop volumineux' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/^« instagram-all\.zip » pèse 2.400 Mo/)).toBeInTheDocument();
+    expect(screen.getByText(/cochant seulement « Followers et following »/)).toBeInTheDocument();
+  });
+
+  it('explains an analysis that took too long', () => {
+    renderError({ code: 'TIMEOUT', missing: [] });
+    expect(
+      screen.getByRole('heading', { level: 1, name: "L'analyse prend trop de temps" }),
+    ).toBeInTheDocument();
   });
 
   it('names every missing file', () => {

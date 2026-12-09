@@ -14,20 +14,24 @@ export interface ExtraLists {
   closeFriends?: Account[];
 }
 
-// What the parser extracts from one export
-export interface ParsedExport {
+// The two lists every screen works with
+export interface FollowLists {
   followers: Account[];
   following: Account[];
+}
+
+// What the parser extracts from one export
+export interface ParsedExport extends FollowLists {
+  // Read and tested, but not stored nor shown yet (ideas for after v1)
   extras: ExtraLists;
   exportedAt?: number; // Export date read from the archive name (ms), when it has one
 }
 
-// One imported export, stored locally
-export interface Snapshot extends ParsedExport {
+// One imported export, stored locally: only what the app uses
+export interface Snapshot extends FollowLists {
   id: string; // UUID
   exportedAt: number; // Export date read from the archive name (ms), orders the history
   createdAt: number; // Import date (ms)
-  label?: string; // Optional user label
 }
 
 // Result of comparing the two lists of one snapshot

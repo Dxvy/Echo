@@ -1,7 +1,8 @@
 // Renders the PWA icons from the logo (same shapes as src/components/Logo.tsx) with the
 // Chromium that Playwright already installs: no image tool or extra dependency needed.
-// Usage: node scripts/generate-icons.ts   (outputs to public/icons/, commit the PNGs)
-import { mkdirSync } from 'node:fs';
+// Usage: node scripts/generate-icons.ts   (outputs to public/icons/ and public/og-image.png;
+// commit the PNGs)
+import { mkdirSync, readFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
 const PRIMARY = '#3b34b8';
@@ -53,4 +54,22 @@ for (const icon of ICONS) {
   await page.locator('svg').screenshot({ path: `${outDir}/${icon.file}`, omitBackground: true });
   console.log(`${outDir}/${icon.file}`);
 }
+
+// Link preview image (Open Graph): logo, name and promise, in the app's own font
+const font = readFileSync(
+  'node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-700-normal.woff2',
+).toString('base64');
+await page.setViewportSize({ width: 1200, height: 630 });
+await page.setContent(`<!doctype html><html><head><style>
+  @font-face { font-family: Atkinson; src: url(data:font/woff2;base64,${font}) format('woff2'); font-weight: 700; }
+  body { margin: 0; width: 1200px; height: 630px; display: flex; align-items: center; gap: 64px;
+    padding: 0 96px; box-sizing: border-box; background: #ffffff; font-family: Atkinson, sans-serif; color: #14161f; }
+  h1 { font-size: 112px; margin: 0; } p { font-size: 52px; margin: 16px 0 0; color: #3b34b8; }
+</style></head><body>
+  ${svg({ file: '', size: 300, radius: 0.22, scale: 0.55, dotted: true })}
+  <div><h1>Echo</h1><p>Qui ne te suit pas en retour&nbsp;?</p></div>
+</body></html>`);
+await page.screenshot({ path: 'public/og-image.png' });
+console.log('public/og-image.png');
+
 await browser.close();

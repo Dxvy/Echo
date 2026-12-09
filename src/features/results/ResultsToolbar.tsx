@@ -1,3 +1,4 @@
+import type { Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '../../components/Icon.tsx';
 import type { SortOrder, WhitelistFilter } from '../../core/filter.ts';
@@ -9,6 +10,8 @@ interface ResultsToolbarProps {
   onWhitelistFilterChange: (filter: WhitelistFilter) => void;
   sort: SortOrder;
   onSortChange: (sort: SortOrder) => void;
+  /** The sticky bar, measured to keep the keyboard focus visible below it */
+  ref?: Ref<HTMLDivElement>;
 }
 
 // One click cycles through the three states, starting from "show everything"
@@ -29,13 +32,17 @@ export function ResultsToolbar({
   onWhitelistFilterChange,
   sort,
   onSortChange,
+  ref,
 }: ResultsToolbarProps) {
   const { t } = useTranslation();
   const filterActive = whitelistFilter !== 'all';
 
   return (
     // Sticky: the search stays visible while scrolling through long lists
-    <div className="sticky top-0 z-10 -mx-4 flex flex-wrap items-center gap-3 bg-bg px-4 py-3 lg:mx-0 lg:rounded-t-card lg:px-6 lg:pt-4">
+    <div
+      ref={ref}
+      className="sticky top-0 z-10 -mx-4 flex flex-wrap items-center gap-3 bg-bg px-4 py-3 lg:mx-0 lg:rounded-t-card lg:px-6 lg:pt-4"
+    >
       <label className="relative min-w-0 grow basis-full lg:basis-0">
         <span className="sr-only">{t('results.search.label')}</span>
         <Icon

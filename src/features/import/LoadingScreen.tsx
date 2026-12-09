@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { buttonClass } from '../../components/button.ts';
 import { Logo } from '../../components/Logo.tsx';
 import { useFocusOnMount } from '../../components/useFocusOnMount.ts';
 
@@ -7,9 +8,11 @@ interface LoadingScreenProps {
   progress: number;
   /** The export is being saved to the history */
   saving?: boolean;
+  /** Stops the analysis (terminates the worker) and goes back home */
+  onCancel: () => void;
 }
 
-export function LoadingScreen({ progress, saving = false }: LoadingScreenProps) {
+export function LoadingScreen({ progress, saving = false, onCancel }: LoadingScreenProps) {
   const { t } = useTranslation();
   const heading = useFocusOnMount<HTMLHeadingElement>();
   const percent = Math.round(progress * 100);
@@ -51,6 +54,11 @@ export function LoadingScreen({ progress, saving = false }: LoadingScreenProps) 
         </div>
       </div>
 
+      {saving ? null : (
+        <button type="button" className={buttonClass('secondary')} onClick={onCancel}>
+          {t('loading.cancel')}
+        </button>
+      )}
       <p className="text-sm text-muted">{t('loading.offline')}</p>
     </main>
   );

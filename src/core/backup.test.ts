@@ -14,10 +14,8 @@ const snapshot: Snapshot = {
   id: 'snap-1',
   exportedAt: 1_764_849_600_000,
   createdAt: 1_764_900_000_000,
-  label: 'Décembre',
   followers: [{ username: 'ana', timestamp: 1_700_000_000 }],
   following: [{ username: 'ben' }],
-  extras: { pendingRequests: [{ username: 'zoe', displayName: 'Zoë' }] },
 };
 const whitelist = [{ username: 'ben', addedAt: 1_764_000_000_000 }];
 
@@ -57,6 +55,17 @@ describe('createBackup / parseBackup', () => {
   });
 });
 
+describe('backups made before v1', () => {
+  it('are still accepted, without the secondary lists and label they used to hold', () => {
+    const legacy = JSON.parse(backupText()) as { snapshots: Record<string, unknown>[] };
+    const [first] = legacy.snapshots;
+    if (first)
+      Object.assign(first, { label: 'Décembre', extras: { closeFriends: [{ username: 'a' }] } });
+
+    expect(parseBackup(JSON.stringify(legacy)).snapshots).toEqual([snapshot]);
+  });
+});
+
 describe('parseBackup validation', () => {
   it('rejects a file that is not JSON', () => {
     expectError('{ nope', 'INVALID_JSON');
@@ -81,7 +90,6 @@ describe('parseBackup validation', () => {
     ['snapshot id', { snapshots: [{ ...snapshot, id: '' }] }],
     ['export date', { snapshots: [{ ...snapshot, exportedAt: -1 }] }],
     ['import date', { snapshots: [{ ...snapshot, createdAt: null }] }],
-    ['label', { snapshots: [{ ...snapshot, label: 3 }] }],
     ['followers', { snapshots: [{ ...snapshot, followers: [{ username: 'has space' }] }] }],
     ['following', { snapshots: [{ ...snapshot, following: 'ben' }] }],
     [
@@ -92,8 +100,6 @@ describe('parseBackup validation', () => {
       'display name',
       { snapshots: [{ ...snapshot, following: [{ username: 'a', displayName: 1 }] }] },
     ],
-    ['extras', { snapshots: [{ ...snapshot, extras: null }] }],
-    ['extra list', { snapshots: [{ ...snapshot, extras: { closeFriends: [{}] } }] }],
     ['whitelist list', { whitelist: 'ben' }],
     ['whitelist entry', { whitelist: [{ username: 'ben' }] }],
     ['snapshot type', { snapshots: ['snap'] }],

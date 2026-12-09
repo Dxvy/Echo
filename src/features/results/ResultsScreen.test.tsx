@@ -294,3 +294,46 @@ describe('ResultsScreen stale export banner', () => {
     expect(screen.queryByRole('button', { name: 'Voir le tutoriel' })).not.toBeInTheDocument();
   });
 });
+
+describe('ResultsScreen when the history could not be saved', () => {
+  it('says what to do and downloads a backup built from memory', async () => {
+    vi.mocked(downloadFile).mockClear();
+    act(() => {
+      useWhitelistStore.setState({ usernames: new Set(['zoe']) });
+    });
+    const unsaved = {
+      id: 'mem',
+      exportedAt: Date.now(),
+      createdAt: Date.now(),
+      followers: [{ username: 'ben' }],
+      following: [{ username: 'zoe' }, { username: 'ben' }],
+    };
+    render(
+      <ResultsScreen
+        comparison={comparison}
+        isDemo={false}
+        exportedAt={unsaved.exportedAt}
+        unsaved={unsaved}
+        onNewImport={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen
+        .getByText(/L'historique n'a pas pu être enregistré sur cet appareil/)
+        .closest('[role="status"]'),
+    ).not.toBeNull();
+    await userEvent
+      .setup()
+      .click(screen.getByRole('button', { name: 'Télécharger une sauvegarde' }));
+
+    const [blob, name] = vi.mocked(downloadFile).mock.calls.at(-1) ?? [new Blob(), ''];
+    expect(name).toMatch(/^echo-backup-\d{4}-\d{2}-\d{2}\.json$/);
+    const backup = JSON.parse(await blob.text()) as {
+      snapshots: unknown[];
+      whitelist: { username: string }[];
+    };
+    expect(backup.snapshots).toEqual([unsaved]);
+    expect(backup.whitelist.map((entry) => entry.username)).toEqual(['zoe']);
+  });
+});

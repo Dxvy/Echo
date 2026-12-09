@@ -25,6 +25,12 @@ export function ErrorScreen({ error, onFiles, onHome }: ErrorScreenProps) {
     error.missing.map((list) => t(`error.files.${list}`)),
   );
   const file = error.file?.split('/').pop() ?? '';
+  // TOO_LARGE: "250 Mo" / "250 MB"
+  const size = new Intl.NumberFormat(i18n.language, {
+    style: 'unit',
+    unit: 'megabyte',
+    maximumFractionDigits: 0,
+  }).format((error.bytes ?? 0) / 1_000_000);
   const canReport = code === 'UNKNOWN_FORMAT' || code === 'UNEXPECTED';
 
   return (
@@ -36,7 +42,7 @@ export function ErrorScreen({ error, onFiles, onHome }: ErrorScreenProps) {
             {t(`error.${code}.title`)}
           </h1>
         </div>
-        <p className="text-lg">{t(`error.${code}.body`, { files, file })}</p>
+        <p className="text-lg">{t(`error.${code}.body`, { files, file, size })}</p>
         {canReport ? (
           <a
             href={REPORT_FORMAT_URL}

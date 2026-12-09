@@ -8,7 +8,6 @@ const snapshot = (overrides: Partial<Snapshot> = {}): Snapshot => ({
   createdAt: 1,
   followers: [{ username: 'ana' }, { username: 'ben' }],
   following: [{ username: 'ben' }],
-  extras: {},
   ...overrides,
 });
 
@@ -26,7 +25,6 @@ describe('createSnapshot', () => {
       createdAt: 9000,
       followers: [{ username: 'ana', timestamp: 50 }],
       following: [],
-      extras: { pendingRequests: [] },
     });
   });
 

@@ -31,7 +31,7 @@ export interface ChartLine {
 
 export interface ChartGeometry {
   lines: Record<SeriesKey, ChartLine>;
-  /** Dates shown under the chart: a subset of the exports when there are many */
+  /** Dates shown under the chart: as many as fit without overlapping, always the latest */
   ticks: { x: number; exportedAt: number }[];
   /** Horizontal guides at 0, half and the top of the scale */
   grid: { y: number; value: number }[];
@@ -39,8 +39,10 @@ export interface ChartGeometry {
 }
 
 interface ChartOptions {
+  /** Smallest vertical gap between two end labels */
   minLabelGap?: number;
-  maxTicks?: number;
+  /** Smallest horizontal gap between two dates, enough for a short date such as "3 sept." */
+  minTickGap?: number;
 }
 
 /** Rounds a maximum up to 1, 2 or 5 times a power of ten: 730 -> 1000, 140 -> 200 */
@@ -57,7 +59,7 @@ const round = (value: number) => Math.round(value * 10) / 10;
 export function buildChart(
   points: readonly EvolutionPoint[],
   layout: ChartLayout,
-  { minLabelGap = 16, maxTicks = 5 }: ChartOptions = {},
+  { minLabelGap = 16, minTickGap = 56 }: ChartOptions = {},
 ): ChartGeometry {
   const plotWidth = layout.width - layout.left - layout.right;
   const plotHeight = layout.height - layout.top - layout.bottom;
@@ -91,23 +93,20 @@ export function buildChart(
   }
   spreadLabels(lines, layout.top, bottom, minLabelGap);
 
-  const tickIndexes =
-    points.length <= maxTicks
-      ? points.map((_, index) => index)
-      : [
-          ...new Set(
-            Array.from({ length: maxTicks }, (_, i) =>
-              Math.round((i * (points.length - 1)) / (maxTicks - 1)),
-            ),
-          ),
-        ];
+  // Exports are placed by date, so two of them can be close: keep a date only if it does not
+  // overlap the previous one, and always show the latest (in place of a too-close neighbor)
+  const ticks: { x: number; exportedAt: number }[] = [];
+  points.forEach((point, index) => {
+    const tick = { x: xAt(point, index), exportedAt: point.exportedAt };
+    const previous = ticks.at(-1);
+    const isLast = index === points.length - 1;
+    if (!previous || tick.x - previous.x >= minTickGap) ticks.push(tick);
+    else if (isLast && ticks.length > 1) ticks[ticks.length - 1] = tick;
+  });
 
   return {
     lines,
-    ticks: tickIndexes.flatMap((index) => {
-      const point = points[index];
-      return point ? [{ x: xAt(point, index), exportedAt: point.exportedAt }] : [];
-    }),
+    ticks,
     grid: [max, max / 2, 0].map((value) => ({ y: yAt(value), value })),
     max,
   };

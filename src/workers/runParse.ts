@@ -22,6 +22,7 @@ export function toErrorInfo(error: unknown): ImportErrorInfo {
   if (error instanceof ExportParseError) {
     const info: ImportErrorInfo = { code: error.code, missing: error.missing };
     if (error.file !== undefined) info.file = error.file;
+    if (error.bytes !== undefined) info.bytes = error.bytes;
     return info;
   }
   return { code: 'UNEXPECTED', missing: [] };

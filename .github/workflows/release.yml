@@ -15,7 +15,7 @@ jobs:
     steps:
       # Opens/updates the release PR from Conventional Commits; merging it tags vX.Y.Z,
       # updates CHANGELOG.md and publishes the GitHub release
-      - uses: googleapis/release-please-action@v5
+      - uses: googleapis/release-please-action@21a2b05a5faf3c5fea4996318c611f7d506ce848 # v5.0.1
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json

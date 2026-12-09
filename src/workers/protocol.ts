@@ -9,9 +9,11 @@ export interface ParseRequest {
 }
 
 export interface ImportErrorInfo {
-  code: ParseErrorCode | 'UNEXPECTED';
+  /** TIMEOUT: the worker did not answer in time; UNEXPECTED: it crashed */
+  code: ParseErrorCode | 'UNEXPECTED' | 'TIMEOUT';
   missing: MainList[];
   file?: string;
+  bytes?: number;
 }
 
 export type WorkerMessage =
@@ -19,7 +21,11 @@ export type WorkerMessage =
   | { type: 'done'; result: ParsedExport }
   | { type: 'error'; error: ImportErrorInfo };
 
-export type ParseOutcome = { ok: true; data: ParsedExport } | { ok: false; error: ImportErrorInfo };
+export type ParseOutcome =
+  | { ok: true; data: ParsedExport }
+  | { ok: false; error: ImportErrorInfo }
+  /** The user cancelled the analysis */
+  | { ok: false; cancelled: true };
 
 // The worker only accepts a well-formed request: a list of files, nothing else
 export function isParseRequest(data: unknown): data is ParseRequest {

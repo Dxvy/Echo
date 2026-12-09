@@ -5,6 +5,7 @@ import { ErrorScreen } from './features/import/ErrorScreen.tsx';
 import { HomeScreen } from './features/import/HomeScreen.tsx';
 import { LoadingScreen } from './features/import/LoadingScreen.tsx';
 import { ResultsScreen } from './features/results/ResultsScreen.tsx';
+import { UpdateBanner } from './components/UpdateBanner.tsx';
 import { useHistoryStore } from './store/historyStore.ts';
 import { useImportStore } from './store/importStore.ts';
 
@@ -22,6 +23,7 @@ export function App() {
   const importFiles = useImportStore((state) => state.importFiles);
   const loadDemo = useImportStore((state) => state.loadDemo);
   const reset = useImportStore((state) => state.reset);
+  const cancelImport = useImportStore((state) => state.cancelImport);
 
   const onFiles = (files: File[]) => void importFiles(files);
   const comparison = useMemo(
@@ -43,6 +45,7 @@ export function App() {
 
   return (
     <>
+      <UpdateBanner />
       {/* "starting": the saved history is being read, show nothing rather than a flash of Home */}
       {phase.status === 'idle' ? (
         <HomeScreen
@@ -51,10 +54,11 @@ export function App() {
           onRestore={restoreFromHome}
           pendingBackup={phase.backup}
           onDismissBackup={reset}
+          focusHeading={phase.returning ?? false}
         />
       ) : null}
       {phase.status === 'loading' ? (
-        <LoadingScreen progress={phase.progress} saving={phase.saving} />
+        <LoadingScreen progress={phase.progress} saving={phase.saving} onCancel={cancelImport} />
       ) : null}
       {phase.status === 'error' ? (
         <ErrorScreen error={phase.error} onFiles={onFiles} onHome={reset} />
@@ -66,6 +70,7 @@ export function App() {
           comparison={comparison}
           isDemo={phase.source === 'demo'}
           exportedAt={phase.exportedAt}
+          unsaved={phase.unsaved}
           onNewImport={reset}
         />
       ) : null}

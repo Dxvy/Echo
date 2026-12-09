@@ -14,7 +14,6 @@ const snapshot = (id: string, month: number, followers: string[]): Snapshot => (
   createdAt: 0,
   followers: followers.map((username) => ({ username })),
   following: [{ username: 'ben' }],
-  extras: {},
 });
 
 const OCT = snapshot('oct', 10, ['ana', 'ben', 'cleo']);
@@ -141,6 +140,31 @@ describe('HistoryPanel saved exports', () => {
     expect(
       within(dialog).queryByRole('button', { name: "Supprimer l'export du 2 oct. 2026" }),
     ).not.toBeInTheDocument();
+  });
+
+  it('moves focus to the next export after a deletion, else the previous one', async () => {
+    const { dialog, user } = await renderPanel();
+    const deleteButton = (date: string) =>
+      within(dialog).getByRole('button', { name: `Supprimer l'export du ${date}` });
+
+    // Listed newest first: déc., nov., oct.
+    await user.click(deleteButton('2 nov. 2026'));
+    await user.click(within(dialog).getByRole('button', { name: 'Confirmer la suppression' }));
+    await waitFor(() => {
+      expect(deleteButton('2 oct. 2026')).toHaveFocus();
+    });
+
+    await user.click(deleteButton('2 oct. 2026'));
+    await user.click(within(dialog).getByRole('button', { name: 'Confirmer la suppression' }));
+    await waitFor(() => {
+      expect(deleteButton('2 déc. 2026')).toHaveFocus();
+    });
+
+    await user.click(deleteButton('2 déc. 2026'));
+    await user.click(within(dialog).getByRole('button', { name: 'Confirmer la suppression' }));
+    await waitFor(() => {
+      expect(within(dialog).getByRole('heading', { name: 'Sauvegarde' })).toHaveFocus();
+    });
   });
 
   it('cancels a deletion and returns focus to the delete button', async () => {

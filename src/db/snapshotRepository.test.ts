@@ -20,7 +20,6 @@ const snapshot = (id: string, exportedAt: number, followers = ['ana', 'ben']): S
   createdAt: exportedAt + 1,
   followers: followers.map((username) => ({ username })),
   following: [{ username: 'ben' }],
-  extras: {},
 });
 
 beforeEach(async () => {

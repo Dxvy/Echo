@@ -9,7 +9,6 @@ const snapshot = (followers: Account[], following: Account[]): Snapshot => ({
   createdAt: 0,
   followers,
   following,
-  extras: {},
 });
 
 describe('diffSnapshots', () => {
