@@ -7,6 +7,8 @@ export default defineConfig({
   // Served from https://dxvy.github.io/Echo/ on GitHub Pages
   base: '/Echo/',
   plugins: [react(), tailwindcss()],
+  // ES module workers can share chunks (JSZip stays out of the main bundle)
+  worker: { format: 'es' },
   build: {
     // Keep fonts as separate files: inlining them as base64 would bloat the JS/CSS
     assetsInlineLimit: 0,
@@ -20,7 +22,14 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/**/*.test.{ts,tsx}', 'src/test/**', 'src/main.tsx', 'src/**/*.d.ts'],
+      exclude: [
+        'src/**/*.test.{ts,tsx}',
+        'src/test/**',
+        'src/main.tsx',
+        'src/**/*.d.ts',
+        // Three-line entry point wiring runParse (tested) to the worker global; covered by e2e
+        'src/workers/parser.worker.ts',
+      ],
       reporter: ['text', 'html', 'lcov', 'json-summary'],
       thresholds: {
         // Spec section 7: 70% global, 90% on business logic

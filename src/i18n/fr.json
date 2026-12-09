@@ -1,0 +1,99 @@
+{
+  "app": {
+    "name": "Echo",
+    "demoData": "Données de démo",
+    "disclaimer": "Projet indépendant, non affilié à Instagram ni à Meta."
+  },
+  "home": {
+    "title": "Qui ne te suit pas en retour ?",
+    "intro": "Dépose ton export Instagram : le résultat s'affiche en une seconde, sans connexion à ton compte.",
+    "dropTitle": "Dépose ton fichier ZIP ici",
+    "dropHint": "ou les fichiers followers et following (.json)",
+    "dropActive": "Lâche le fichier pour lancer l'analyse",
+    "chooseFile": "Choisir un fichier",
+    "demo": "Essayer avec des données de démo",
+    "trust": "Tes données ne quittent jamais ton appareil. Aucun mot de passe, aucun serveur.",
+    "sourceCode": "Voir le code source"
+  },
+  "loading": {
+    "title": "Analyse en cours…",
+    "subtitle": "Lecture de ton export, directement sur ton appareil.",
+    "progressLabel": "Progression de l'analyse",
+    "stepOpening": "Ouverture de l'archive",
+    "stepReading": "Lecture des listes",
+    "stepComparing": "Comparaison des listes",
+    "percent": "{{value, number}} %",
+    "offline": "Aucune donnée n'est envoyée sur Internet."
+  },
+  "error": {
+    "fixTitle": "Pour corriger",
+    "chooseAnother": "Choisir un autre fichier",
+    "backHome": "Retour à l'accueil",
+    "report": "Signale-le sur GitHub",
+    "files": {
+      "followers": "followers_1.json",
+      "following": "following.json"
+    },
+    "HTML_EXPORT": {
+      "title": "Export au format HTML",
+      "body": "Echo lit uniquement le format JSON. Refais l'export sur Instagram en choisissant JSON à l'étape « Format ».",
+      "step1": "Relance « Exporter vos informations ».",
+      "step2": "Dans « Format », sélectionne JSON au lieu de HTML.",
+      "step3": "Dépose le nouveau ZIP dans Echo."
+    },
+    "MISSING_FILE": {
+      "title": "Fichier manquant",
+      "body": "Il manque {{files}}. Vérifie que « Followers et following » était coché lors de l'export, ou dépose le ZIP complet."
+    },
+    "INVALID_JSON": {
+      "title": "Fichier illisible",
+      "body": "{{file}} est incomplet ou abîmé. Télécharge à nouveau le ZIP depuis l'e-mail d'Instagram."
+    },
+    "EMPTY_ARCHIVE": {
+      "title": "Archive vide",
+      "body": "Ce ZIP ne contient aucun fichier. Télécharge à nouveau le ZIP depuis l'e-mail d'Instagram."
+    },
+    "UNKNOWN_FORMAT": {
+      "title": "Format inconnu",
+      "body": "Instagram a peut-être changé le format de son export. Signale-le pour qu'Echo puisse s'adapter."
+    },
+    "UNSUPPORTED_FILE": {
+      "title": "Fichier non reconnu",
+      "body": "Dépose le ZIP reçu d'Instagram, ou ses fichiers followers et following au format .json."
+    },
+    "UNEXPECTED": {
+      "title": "Une erreur inattendue est survenue",
+      "body": "Réessaie avec le même fichier. Si le problème persiste, signale-le."
+    }
+  },
+  "results": {
+    "title": "Résultats de l'analyse",
+    "tabsLabel": "Catégories de comptes",
+    "newImport": "Nouvel import",
+    "count": "{{count, number}}",
+    "announce": "Analyse terminée : {{notFollowingBack, number}} en sens unique, {{mutuals, number}} mutuels, {{fans, number}} fans.",
+    "accounts_one": "{{count, number}} compte",
+    "accounts_other": "{{count, number}} comptes",
+    "empty": "Aucun compte dans cette catégorie.",
+    "columnAccount": "Compte",
+    "columnSince": "Suivi depuis",
+    "columnActions": "Actions",
+    "followedSince": "Suivi depuis {{date}}",
+    "unknownDate": "Date inconnue",
+    "openProfile": "Ouvrir le profil de {{username}} sur Instagram (nouvel onglet)",
+    "tabs": {
+      "notFollowingBack": {
+        "label": "Sens unique",
+        "description": "Tu les suis, ils ne te suivent pas"
+      },
+      "mutuals": {
+        "label": "Mutuels",
+        "description": "Vous vous suivez"
+      },
+      "fans": {
+        "label": "Fans",
+        "description": "Ils te suivent, tu ne les suis pas"
+      }
+    }
+  }
+}
