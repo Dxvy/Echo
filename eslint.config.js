@@ -59,7 +59,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['*.config.js'],
+    files: ['*.config.js', '.size-limit.js'],
     extends: [js.configs.recommended],
     languageOptions: { globals: globals.node },
   },

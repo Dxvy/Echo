@@ -36,7 +36,7 @@ npm run dev
 | `npm run check`      | Format check, lint, type-check, unit tests and coverage |
 | `npm run test`       | Unit tests in watch mode                                |
 | `npm run test:e2e`   | Playwright tests with axe-core audits                   |
-| `npm run size`       | Bundle size budget (200 kB gzip)                        |
+| `npm run size`       | Bundle budgets: initial 200 kB, total 300 kB (gzip)     |
 | `npm run lighthouse` | Lighthouse CI on the production build                   |
 | `npm run format`     | Format every file with Prettier                         |
 
