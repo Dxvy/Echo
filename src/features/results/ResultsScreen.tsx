@@ -1,11 +1,13 @@
-import { lazy, Suspense, useDeferredValue, useMemo, useState } from 'react';
+import { lazy, useDeferredValue, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { BrandHeader } from '../../components/BrandHeader.tsx';
 import { buttonClass } from '../../components/button.ts';
 import { downloadFile } from '../../components/download.ts';
 import { Icon, type IconName } from '../../components/Icon.tsx';
+import { LazyBoundary } from '../../components/LazyBoundary.tsx';
 import { ReciprocityCard } from '../../components/ReciprocityCard.tsx';
 import { SettingsButton } from '../../components/SettingsButton.tsx';
+import { useStickyScrollPadding } from '../../components/useStickyScrollPadding.ts';
 import { useFocusOnMount } from '../../components/useFocusOnMount.ts';
 import {
   filterAccounts,
@@ -13,9 +15,10 @@ import {
   type SortOrder,
   type WhitelistFilter,
 } from '../../core/filter.ts';
+import { backupFileName, createBackup } from '../../core/backup.ts';
 import { csvFileName, toCsv } from '../../core/csv.ts';
 import { daysSince, isStale } from '../../core/settings.ts';
-import type { Comparison } from '../../core/types.ts';
+import type { Comparison, Snapshot } from '../../core/types.ts';
 import { useWhitelistStore } from '../../store/whitelistStore.ts';
 import { TutorialSheet } from '../import/Tutorial.tsx';
 import { AccountList } from './AccountList.tsx';
@@ -31,10 +34,18 @@ interface ResultsScreenProps {
   isDemo: boolean;
   /** Export date (ms) shown in the header; absent for the demo */
   exportedAt?: number | undefined;
+  /** Saving to the history failed: this export only lives in memory */
+  unsaved?: Snapshot | undefined;
   onNewImport: () => void;
 }
 
-export function ResultsScreen({ comparison, isDemo, exportedAt, onNewImport }: ResultsScreenProps) {
+export function ResultsScreen({
+  comparison,
+  isDemo,
+  exportedAt,
+  unsaved,
+  onNewImport,
+}: ResultsScreenProps) {
   const { t, i18n } = useTranslation();
   const [historyOpen, setHistoryOpen] = useState(false);
   const heading = useFocusOnMount<HTMLHeadingElement>();
@@ -79,6 +90,22 @@ export function ResultsScreen({ comparison, isDemo, exportedAt, onNewImport }: R
 
   const [csvMessage, setCsvMessage] = useState('');
   const [tutorialOpen, setTutorialOpen] = useState(false);
+  const { top: toolbarRef, bottom: actionBarRef } = useStickyScrollPadding<
+    HTMLDivElement,
+    HTMLElement
+  >();
+
+  // The storage failed, so the backup is built from memory: this export and the whitelist
+  const backupUnsaved = () => {
+    if (!unsaved) return;
+    const now = Date.now();
+    const whitelist = [...whitelisted].map((username) => ({ username, addedAt: now }));
+    const backup = createBackup([unsaved], whitelist, now);
+    downloadFile(
+      new Blob([JSON.stringify(backup)], { type: 'application/json' }),
+      backupFileName(now),
+    );
+  };
   // Read once: the banner does not need to update while the screen is open
   const [now] = useState(() => Date.now());
   // Older than 30 days: suggest a new export (never for the demo)
@@ -164,6 +191,26 @@ export function ResultsScreen({ comparison, isDemo, exportedAt, onNewImport }: R
           {t('results.title')}
         </h1>
 
+        {unsaved ? (
+          <div
+            role="status"
+            className="mb-4 flex flex-col gap-3 rounded-card border-(length:--border-width) border-one-way bg-one-way-tint p-4 sm:flex-row sm:items-center lg:col-span-2 lg:mb-0"
+          >
+            <div className="flex grow items-start gap-3">
+              <Icon name="warning" className="mt-0.5 size-6 shrink-0 text-one-way" />
+              <p>{t('results.saveFailed')}</p>
+            </div>
+            <button
+              type="button"
+              className={buttonClass('quiet', 'shrink-0 border-one-way text-one-way')}
+              onClick={backupUnsaved}
+            >
+              <Icon name="download" className="size-5" />
+              {t('results.saveFailedAction')}
+            </button>
+          </div>
+        ) : null}
+
         {staleDays !== undefined ? (
           <div className="mb-4 flex flex-col gap-3 rounded-card border-(length:--border-width) border-one-way bg-one-way-tint p-4 sm:flex-row sm:items-center lg:col-span-2 lg:mb-0">
             <div className="flex grow items-start gap-3">
@@ -201,6 +248,7 @@ export function ResultsScreen({ comparison, isDemo, exportedAt, onNewImport }: R
           className="mt-4 lg:mt-0 lg:rounded-card lg:border lg:border-border-subtle lg:bg-bg"
         >
           <ResultsToolbar
+            ref={toolbarRef}
             query={query}
             onQueryChange={setQuery}
             whitelistFilter={whitelistFilter}
@@ -209,10 +257,12 @@ export function ResultsScreen({ comparison, isDemo, exportedAt, onNewImport }: R
             onSortChange={setSort}
           />
           <p aria-live="polite" className="px-1 pb-2 text-muted lg:px-6">
-            {t('results.accounts', { count: accounts.length })}
             {hiddenByWhitelist > 0
-              ? ` · ${t('results.hiddenByWhitelist', { count: hiddenByWhitelist })}`
-              : null}
+              ? t('results.summaryWithHidden', {
+                  accounts: t('results.accounts', { count: accounts.length }),
+                  hidden: t('results.hiddenByWhitelist', { count: hiddenByWhitelist }),
+                })
+              : t('results.accounts', { count: accounts.length })}
           </p>
           <div
             aria-hidden="true"
@@ -237,6 +287,7 @@ export function ResultsScreen({ comparison, isDemo, exportedAt, onNewImport }: R
       {/* Mobile action bar: icon above the label, as in the mockups. Above the sticky search
           bar (z-10), which would otherwise cover it on short screens */}
       <nav
+        ref={actionBarRef}
         aria-label={t('results.actions')}
         className={`fixed inset-x-0 bottom-0 z-20 grid border-t border-border-subtle bg-surface px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] lg:hidden ${
           actions.length === 3 ? 'grid-cols-3' : 'grid-cols-2'
@@ -267,7 +318,7 @@ export function ResultsScreen({ comparison, isDemo, exportedAt, onNewImport }: R
           }}
         />
       ) : null}
-      <Suspense fallback={null}>
+      <LazyBoundary>
         {historyOpen ? (
           <HistoryPanel
             onClose={() => {
@@ -275,7 +326,7 @@ export function ResultsScreen({ comparison, isDemo, exportedAt, onNewImport }: R
             }}
           />
         ) : null}
-      </Suspense>
+      </LazyBoundary>
     </>
   );
 }

@@ -5,7 +5,9 @@
     "disclaimer": "Projet indépendant, non affilié à Instagram ni à Meta.",
     "exportOf": "Export du {{date}}",
     "settings": "Réglages",
-    "switchLanguage": "Passer en français"
+    "documentTitle": "Echo · Qui ne te suit pas en retour ?",
+    "documentDescription": "Compare tes abonnés et abonnements Instagram à partir de ton export officiel, sans connexion et sans que tes données quittent ton appareil.",
+    "languageButton": "FR · Passer en français"
   },
   "home": {
     "title": "Qui ne te suit pas en retour ?",
@@ -32,7 +34,8 @@
     "stepComparing": "Comparaison des listes",
     "percent": "{{value, number}} %",
     "offline": "Aucune donnée n'est envoyée sur Internet.",
-    "stepSaving": "Enregistrement de l'historique"
+    "stepSaving": "Enregistrement de l'historique",
+    "cancel": "Annuler l'analyse"
   },
   "error": {
     "fixTitle": "Pour corriger",
@@ -74,7 +77,15 @@
       "title": "Une erreur inattendue est survenue",
       "body": "Réessaie avec le même fichier. Si le problème persiste, signale-le."
     },
-    "reviewTutorial": "Revoir le tutoriel"
+    "reviewTutorial": "Revoir le tutoriel",
+    "TOO_LARGE": {
+      "title": "Export trop volumineux",
+      "body": "« {{file}} » pèse {{size}} : c'est sans doute l'export de toutes tes données. Refais l'export en cochant seulement « Followers et following », format JSON : il ne pèse que quelques Mo."
+    },
+    "TIMEOUT": {
+      "title": "L'analyse prend trop de temps",
+      "body": "Echo a arrêté l'analyse au bout d'une minute. Réessaie ; si ton export est très lourd, refais-le en cochant seulement « Followers et following »."
+    }
   },
   "results": {
     "title": "Résultats de l'analyse",
@@ -126,7 +137,10 @@
     "actions": "Actions sur les résultats",
     "stale_one": "Ton dernier export date de <strong>{{count, number}} jour</strong>. Refais-en un pour voir qui s'est désabonné depuis.",
     "stale_other": "Ton dernier export date de <strong>{{count, number}} jours</strong>. Refais-en un pour voir qui s'est désabonné depuis.",
-    "staleAction": "Voir le tutoriel"
+    "staleAction": "Voir le tutoriel",
+    "summaryWithHidden": "{{accounts}} · {{hidden}}",
+    "saveFailed": "L'historique n'a pas pu être enregistré sur cet appareil (stockage plein ou bloqué). Télécharge une sauvegarde pour ne pas perdre cet export.",
+    "saveFailedAction": "Télécharger une sauvegarde"
   },
   "whitelist": {
     "toggle": "Mettre {{username}} en liste blanche",
@@ -238,6 +252,15 @@
     "about": "À propos",
     "privacy": "Confidentialité : ce qu'Echo lit et ne lit pas",
     "sourceCode": "Code source sur GitHub",
-    "version": "Version {{version}} · licence MIT"
+    "version": "Version {{version}} · licence MIT",
+    "dataSummary": "{{exports}} · {{storage}}"
+  },
+  "update": {
+    "available": "Nouvelle version d'Echo disponible.",
+    "apply": "Mettre à jour",
+    "later": "Plus tard",
+    "chunkFailed": "Une nouvelle version d'Echo est disponible. Tes résultats sont conservés : recharge la page pour continuer.",
+    "crashed": "Une erreur inattendue est survenue. Tes exports enregistrés restent sur cet appareil : recharge la page pour continuer.",
+    "reload": "Recharger"
   }
 }

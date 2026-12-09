@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BrandHeader } from '../../components/BrandHeader.tsx';
 import { buttonClass } from '../../components/button.ts';
@@ -20,6 +20,8 @@ interface HomeScreenProps {
   /** An Echo backup was dropped instead of an export: offer to restore it */
   pendingBackup?: File | undefined;
   onDismissBackup: () => void;
+  /** Back from another screen (new import, cancel, clear everything): focus the heading */
+  focusHeading?: boolean;
 }
 
 export function HomeScreen({
@@ -28,8 +30,14 @@ export function HomeScreen({
   onRestore,
   pendingBackup,
   onDismissBackup,
+  focusHeading = false,
 }: HomeScreenProps) {
   const { t } = useTranslation();
+  const heading = useRef<HTMLHeadingElement>(null);
+  // Not on a fresh visit: screen readers then start at the top of the page as usual
+  useEffect(() => {
+    if (focusHeading) heading.current?.focus();
+  }, [focusHeading]);
   const [restoreError, setRestoreError] = useState('');
 
   const restore = (file: File) => {
@@ -51,7 +59,9 @@ export function HomeScreen({
       />
       <main className="mx-auto flex max-w-xl flex-col gap-6 px-4 pt-8 pb-12">
         <div className="flex flex-col gap-3">
-          <h1 className="text-3xl font-bold">{t('home.title')}</h1>
+          <h1 ref={heading} tabIndex={-1} className="text-3xl font-bold">
+            {t('home.title')}
+          </h1>
           <p className="text-lg text-muted">{t('home.intro')}</p>
         </div>
 

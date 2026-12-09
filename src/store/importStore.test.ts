@@ -67,15 +67,67 @@ describe('start', () => {
   });
 });
 
+describe('start with ?demo=1', () => {
+  it('opens the demo directly, without reading the history', async () => {
+    latest.mockResolvedValue(stored);
+    await useImportStore.getState().start({ demo: true });
+    expect(useImportStore.getState().phase).toMatchObject({ status: 'ready', source: 'demo' });
+    expect(latest).not.toHaveBeenCalled();
+  });
+});
+
+describe('cancelImport', () => {
+  it('stops the analysis and goes back home, ignoring its late outcome', async () => {
+    let finish: (outcome: ParseOutcome) => void = () => undefined;
+    let signal: AbortSignal | undefined;
+    parse.mockImplementation((_files, options) => {
+      signal = options?.signal;
+      return new Promise((resolve) => {
+        finish = resolve;
+      });
+    });
+    const importing = useImportStore.getState().importFiles([file]);
+    await vi.waitFor(() => {
+      expect(signal).toBeDefined();
+    });
+
+    useImportStore.getState().cancelImport();
+    expect(signal?.aborted).toBe(true);
+    expect(useImportStore.getState().phase).toEqual({ status: 'idle', returning: true });
+
+    finish({ ok: false, cancelled: true });
+    await importing;
+    expect(useImportStore.getState().phase).toEqual({ status: 'idle', returning: true });
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it('cancels while an Echo backup is being recognized', async () => {
+    const backup = new File(['{"format":"echo-backup"}'], 'echo-backup.json');
+    const importing = useImportStore.getState().importFiles([backup]);
+    useImportStore.getState().cancelImport();
+    await importing;
+    expect(useImportStore.getState().phase).toEqual({ status: 'idle', returning: true });
+  });
+
+  it('reports a timeout as an error the user can retry', async () => {
+    parse.mockResolvedValue({ ok: false, error: { code: 'TIMEOUT', missing: [] } });
+    await useImportStore.getState().importFiles([file]);
+    expect(useImportStore.getState().phase).toEqual({
+      status: 'error',
+      error: { code: 'TIMEOUT', missing: [] },
+    });
+  });
+});
+
 describe('openLatest', () => {
   it('opens the latest export, and stays put when there is none or storage fails', async () => {
     useImportStore.getState().reset();
     await useImportStore.getState().openLatest();
-    expect(useImportStore.getState().phase).toEqual({ status: 'idle' });
+    expect(useImportStore.getState().phase).toEqual({ status: 'idle', returning: true });
 
     latest.mockRejectedValue(new Error('blocked'));
     await useImportStore.getState().openLatest();
-    expect(useImportStore.getState().phase).toEqual({ status: 'idle' });
+    expect(useImportStore.getState().phase).toEqual({ status: 'idle', returning: true });
 
     latest.mockResolvedValue(stored);
     await useImportStore.getState().openLatest();
@@ -93,8 +145,8 @@ describe('importFiles', () => {
           : phase.status,
       );
     });
-    parse.mockImplementation((_files, onProgress) => {
-      onProgress?.(0.5);
+    parse.mockImplementation((_files, options) => {
+      options?.onProgress?.(0.5);
       return Promise.resolve({ ok: true, data });
     });
 
@@ -152,6 +204,11 @@ describe('importFiles', () => {
     const { phase } = useImportStore.getState();
     expect(phase).toMatchObject({ status: 'ready', source: 'file', exportedAt: 100_000 });
     expect(phase.status === 'ready' && phase.snapshotId).toBeUndefined();
+    // Kept in memory so the results screen can offer a backup file
+    expect(phase.status === 'ready' && phase.unsaved).toMatchObject({
+      exportedAt: 100_000,
+      followers: data.followers,
+    });
   });
 
   it('shows the error returned by the worker, without saving anything', async () => {
@@ -190,6 +247,6 @@ describe('demo and reset', () => {
     expect(save).not.toHaveBeenCalled();
 
     useImportStore.getState().reset();
-    expect(useImportStore.getState().phase).toEqual({ status: 'idle' });
+    expect(useImportStore.getState().phase).toEqual({ status: 'idle', returning: true });
   });
 });

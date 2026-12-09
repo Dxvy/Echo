@@ -6,6 +6,7 @@ interface SnapshotOptions {
   now: number;
 }
 
+// The secondary lists are not kept: nothing uses them yet, and they would only take space
 export function createSnapshot(parsed: ParsedExport, { id, now }: SnapshotOptions): Snapshot {
   return {
     id,
@@ -13,7 +14,6 @@ export function createSnapshot(parsed: ParsedExport, { id, now }: SnapshotOption
     createdAt: now,
     followers: parsed.followers,
     following: parsed.following,
-    extras: parsed.extras,
   };
 }
 

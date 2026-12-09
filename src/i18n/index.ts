@@ -19,8 +19,13 @@ void i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 });
 
+// The page language, title and description follow the interface language
 const syncDocumentLanguage = (language: string) => {
   document.documentElement.lang = language;
+  document.title = i18n.t('app.documentTitle');
+  document
+    .querySelector('meta[name="description"]')
+    ?.setAttribute('content', i18n.t('app.documentDescription'));
 };
 syncDocumentLanguage(i18n.language);
 i18n.on('languageChanged', syncDocumentLanguage);

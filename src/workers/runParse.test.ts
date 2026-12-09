@@ -51,6 +51,12 @@ describe('toErrorInfo', () => {
     });
   });
 
+  it('keeps the size of a file that is too large', () => {
+    expect(
+      toErrorInfo(new ExportParseError('TOO_LARGE', { file: 'all.zip', bytes: 2_000_000_000 })),
+    ).toEqual({ code: 'TOO_LARGE', missing: [], file: 'all.zip', bytes: 2_000_000_000 });
+  });
+
   it('maps anything else to UNEXPECTED', () => {
     expect(toErrorInfo(new TypeError('boom'))).toEqual({ code: 'UNEXPECTED', missing: [] });
   });

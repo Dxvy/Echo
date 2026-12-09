@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import JSZip from 'jszip';
 import { compare } from './compare.ts';
-import { ExportParseError, parseExport, type ParseErrorCode } from './parser.ts';
+import { ExportParseError, MAX_EXPORT_BYTES, parseExport, type ParseErrorCode } from './parser.ts';
 
 const FIXTURES = join(import.meta.dirname, '../../tests/fixtures');
 
@@ -183,6 +183,20 @@ describe('parseExport errors', () => {
       [jsonFile('followers_1.json', 42), jsonFile('following.json', following())],
       'UNKNOWN_FORMAT',
     );
+  });
+
+  it('refuses an export too heavy to open on a phone, before reading it', async () => {
+    const error: unknown = await parseExport(fixtureZip('nominal'), { maxBytes: 100 }).catch(
+      (e: unknown) => e,
+    );
+    expect(error).toBeInstanceOf(ExportParseError);
+    expect(error).toMatchObject({ code: 'TOO_LARGE', file: 'nominal.zip' });
+    expect((error as ExportParseError).bytes).toBeGreaterThan(100);
+  });
+
+  it('accepts a normal export under the default 100 MB limit', async () => {
+    expect(MAX_EXPORT_BYTES).toBe(100 * 1024 * 1024);
+    await expect(parseExport(fixtureZip('nominal'))).resolves.toBeDefined();
   });
 
   it('rejects a file that is neither a ZIP nor JSON', async () => {

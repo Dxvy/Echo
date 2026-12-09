@@ -16,7 +16,6 @@ const snapshot = (id: string, exportedAt: number): Snapshot => ({
   createdAt: exportedAt,
   followers: [{ username: `follower_${id}` }],
   following: [],
-  extras: {},
 });
 
 const ids = () => (useHistoryStore.getState().snapshots ?? []).map((s) => s.id);
@@ -72,7 +71,7 @@ describe('historyStore', () => {
     expect(await db.whitelist.count()).toBe(0);
     expect(await db.settings.count()).toBe(0);
     expect(useWhitelistStore.getState().usernames.size).toBe(0);
-    expect(useImportStore.getState().phase).toEqual({ status: 'idle' });
+    expect(useImportStore.getState().phase).toEqual({ status: 'idle', returning: true });
   });
 
   it('creates a dated backup file with every export and the whitelist', async () => {

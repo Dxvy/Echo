@@ -11,13 +11,15 @@ export type ParseErrorCode =
   | 'MISSING_FILE' // followers_N.json or following.json not found
   | 'INVALID_JSON' // A main file is not valid JSON
   | 'UNKNOWN_FORMAT' // Valid JSON with an unexpected structure: Meta probably changed the format
-  | 'UNSUPPORTED_FILE'; // Neither a readable ZIP nor JSON files
+  | 'UNSUPPORTED_FILE' // Neither a readable ZIP nor JSON files
+  | 'TOO_LARGE'; // Probably an "all your data" export: too heavy to open on a phone
 
 export type MainList = 'followers' | 'following';
 
 interface ExportParseErrorDetails {
   missing?: MainList[];
   file?: string;
+  bytes?: number;
   cause?: unknown;
 }
 
@@ -26,8 +28,10 @@ export class ExportParseError extends Error {
   readonly code: ParseErrorCode;
   /** MISSING_FILE: which main lists were not found */
   readonly missing: MainList[];
-  /** INVALID_JSON, UNKNOWN_FORMAT: path of the offending file */
+  /** INVALID_JSON, UNKNOWN_FORMAT, TOO_LARGE: path of the offending file */
   readonly file: string | undefined;
+  /** TOO_LARGE: size of the file, in bytes */
+  readonly bytes: number | undefined;
 
   constructor(code: ParseErrorCode, details: ExportParseErrorDetails = {}) {
     const suffix = details.file ?? details.missing?.join(', ');
@@ -35,13 +39,23 @@ export class ExportParseError extends Error {
     this.code = code;
     this.missing = details.missing ?? [];
     this.file = details.file;
+    this.bytes = details.bytes;
   }
 }
 
 export interface ParseOptions {
   /** Called with a ratio from 0 to 1 as files are read */
   onProgress?: (ratio: number) => void;
+  /** Largest file accepted, in bytes (MAX_EXPORT_BYTES by default) */
+  maxBytes?: number;
 }
+
+/**
+ * JSZip reads the whole archive into memory. A "followers and following" export weighs a few
+ * MB; beyond this, it is most likely an "all your data" export that can crash a phone.
+ * Reading the archive without loading it whole is tracked in issue #23.
+ */
+export const MAX_EXPORT_BYTES = 100 * 1024 * 1024;
 
 // A file from the archive (or a JSON file dropped directly), read lazily
 interface SourceEntry {
@@ -70,6 +84,10 @@ export async function parseExport(
   options: ParseOptions = {},
 ): Promise<ParsedExport> {
   const files: readonly File[] = input instanceof File ? [input] : input;
+  const maxBytes = options.maxBytes ?? MAX_EXPORT_BYTES;
+  const tooLarge = files.find((file) => file.size > maxBytes);
+  if (tooLarge)
+    throw new ExportParseError('TOO_LARGE', { file: tooLarge.name, bytes: tooLarge.size });
   const entries = await collectEntries(files);
 
   const followerEntries = preferMainFolder(
