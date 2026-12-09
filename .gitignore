@@ -41,3 +41,5 @@ __pycache__/
 # Documents initialization
 docs/technical-spec.md
 
+# Miscellaneous
+.kronk/
