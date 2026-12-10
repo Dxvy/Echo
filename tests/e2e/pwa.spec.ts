@@ -51,7 +51,7 @@ test('works offline once loaded, imports included', async ({ page, context, brow
     page.getByRole('heading', { level: 1, name: 'Qui ne te suit pas en retour ?' }),
   ).toBeVisible();
 
-  // The parser worker and JSZip come from the cache too
+  // The parser worker comes from the cache too
   await importZip(page, 'nominal');
   await expect(tab(page, 'Mutuels')).toHaveText(/6\s*Mutuels/);
   await context.setOffline(false);

@@ -79,8 +79,8 @@
     },
     "reviewTutorial": "See the tutorial again",
     "TOO_LARGE": {
-      "title": "Export too large",
-      "body": "“{{file}}” weighs {{size}}: it is probably an export of all your data. Export again with only “Followers and following” selected, JSON format: it only weighs a few MB."
+      "title": "List too large",
+      "body": "“{{file}}” weighs {{size}} once decompressed: too much to analyze on this device. Check that the export comes from Instagram, in JSON format."
     },
     "TIMEOUT": {
       "title": "The analysis takes too long",

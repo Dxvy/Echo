@@ -40,3 +40,16 @@ if (typeof URL.createObjectURL !== 'function') {
   URL.createObjectURL = () => 'blob:test';
   URL.revokeObjectURL = () => undefined;
 }
+
+// jsdom's Blob has no stream(), which the ZIP reader uses: serve the whole content as one chunk
+if (typeof Blob.prototype.stream !== 'function') {
+  Blob.prototype.stream = function stream(this: Blob) {
+    const content = this.arrayBuffer();
+    return new ReadableStream<Uint8Array<ArrayBuffer>>({
+      async start(controller) {
+        controller.enqueue(new Uint8Array(await content));
+        controller.close();
+      },
+    });
+  };
+}

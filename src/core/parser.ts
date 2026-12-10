@@ -1,7 +1,7 @@
-import JSZip from 'jszip';
 import { fixMojibake } from './encoding.ts';
 import { exportDateFromName } from './exportDate.ts';
 import type { Account, ExtraLists, ParsedExport } from './types.ts';
+import { readZipEntries, readZipEntryText } from './zip.ts';
 
 // Pure, DOM-free parsing of the Instagram export: it runs as-is inside a Web Worker.
 
@@ -12,7 +12,7 @@ export type ParseErrorCode =
   | 'INVALID_JSON' // A main file is not valid JSON
   | 'UNKNOWN_FORMAT' // Valid JSON with an unexpected structure: Meta probably changed the format
   | 'UNSUPPORTED_FILE' // Neither a readable ZIP nor JSON files
-  | 'TOO_LARGE'; // Probably an "all your data" export: too heavy to open on a phone
+  | 'TOO_LARGE'; // A list file too heavy to hold in memory on a phone
 
 export type MainList = 'followers' | 'following';
 
@@ -46,20 +46,22 @@ export class ExportParseError extends Error {
 export interface ParseOptions {
   /** Called with a ratio from 0 to 1 as files are read */
   onProgress?: (ratio: number) => void;
-  /** Largest file accepted, in bytes (MAX_EXPORT_BYTES by default) */
+  /** Largest list file read into memory, in bytes once decompressed (MAX_EXPORT_BYTES by default) */
   maxBytes?: number;
 }
 
 /**
- * JSZip reads the whole archive into memory. A "followers and following" export weighs a few
- * MB; beyond this, it is most likely an "all your data" export that can crash a phone.
- * Reading the archive without loading it whole is tracked in issue #23.
+ * The archive itself is never loaded whole (see zip.ts), so its size does not matter: only the
+ * list files are decompressed into memory. A followers or following file weighs a few MB at
+ * most; beyond this limit, holding and parsing it could crash a phone.
  */
 export const MAX_EXPORT_BYTES = 100 * 1024 * 1024;
 
 // A file from the archive (or a JSON file dropped directly), read lazily
 interface SourceEntry {
   path: string;
+  /** Size once decompressed, known before reading */
+  bytes: number;
   read: () => Promise<string>;
 }
 
@@ -85,9 +87,6 @@ export async function parseExport(
 ): Promise<ParsedExport> {
   const files: readonly File[] = input instanceof File ? [input] : input;
   const maxBytes = options.maxBytes ?? MAX_EXPORT_BYTES;
-  const tooLarge = files.find((file) => file.size > maxBytes);
-  if (tooLarge)
-    throw new ExportParseError('TOO_LARGE', { file: tooLarge.name, bytes: tooLarge.size });
   const entries = await collectEntries(files);
 
   const followerEntries = preferMainFolder(
@@ -112,6 +111,11 @@ export async function parseExport(
     return entry ? [{ key, entry }] : [];
   });
 
+  // Checked before reading anything: a main file too heavy to hold in memory stops the import
+  const tooLarge = [...followerEntries, followingEntry].find((e) => e.bytes > maxBytes);
+  if (tooLarge)
+    throw new ExportParseError('TOO_LARGE', { file: tooLarge.path, bytes: tooLarge.bytes });
+
   const total = followerEntries.length + 1 + extraEntries.length;
   let done = 0;
   options.onProgress?.(0);
@@ -131,6 +135,11 @@ export async function parseExport(
   // Secondary lists are a bonus: a missing or unreadable file only hides the related feature
   const extras: ExtraLists = {};
   for (const { key, entry } of extraEntries) {
+    // A secondary list too heavy to read is skipped like an unreadable one
+    if (entry.bytes > maxBytes) {
+      step();
+      continue;
+    }
     try {
       extras[key] = toAccounts(listItems(await readJson(entry), entry.path));
     } catch {
@@ -157,7 +166,7 @@ async function collectEntries(files: readonly File[]): Promise<SourceEntry[]> {
       sawArchive = true;
       entries.push(...(await zipEntries(file)));
     } else {
-      entries.push({ path: file.name, read: () => file.text() });
+      entries.push({ path: file.name, bytes: file.size, read: () => file.text() });
     }
   }
 
@@ -175,16 +184,20 @@ async function isZip(file: File): Promise<boolean> {
 }
 
 async function zipEntries(file: File): Promise<SourceEntry[]> {
-  let zip: JSZip;
+  let entries;
   try {
-    zip = await JSZip.loadAsync(await file.arrayBuffer());
+    entries = await readZipEntries(file);
   } catch (cause) {
     throw new ExportParseError('UNSUPPORTED_FILE', { file: file.name, cause });
   }
   // Only the central directory is read here; each file is decompressed on demand
-  return Object.values(zip.files)
-    .filter((f) => !f.dir && !f.name.includes('__MACOSX/') && !basename(f.name).startsWith('._'))
-    .map((f) => ({ path: f.name, read: () => f.async('string') }));
+  return entries
+    .filter((e) => !e.dir && !e.path.includes('__MACOSX/') && !basename(e.path).startsWith('._'))
+    .map((e) => ({
+      path: e.path,
+      bytes: e.uncompressedSize,
+      read: () => readZipEntryText(file, e),
+    }));
 }
 
 // A full "all your data" export may contain homonyms elsewhere: prefer the expected folder
