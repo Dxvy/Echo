@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.0.0](https://github.com/Dxvy/Echo/compare/v0.3.0...v1.0.0) (2026-12-14)
+
+
+### Features
+
+* add the export tutorial, settings, language switch and PWA support ([#21](https://github.com/Dxvy/Echo/issues/21)) ([281671e](https://github.com/Dxvy/Echo/commit/281671e963c905c0c8284c9f9c676bd7447daea2)), closes [#17](https://github.com/Dxvy/Echo/issues/17)
+
+
+### Bug Fixes
+
+* address the v1 review findings ([#25](https://github.com/Dxvy/Echo/issues/25)) ([d120b12](https://github.com/Dxvy/Echo/commit/d120b1265b0b1ce9f0613b363480831f796b29f7))
+
+
+### Documentation
+
+* write the README and the architecture overview ([#26](https://github.com/Dxvy/Echo/issues/26)) ([0056d51](https://github.com/Dxvy/Echo/commit/0056d51522ffafce8648937837cadff32d386213))
+
+
+### Miscellaneous
+
+* release 1.0.0 ([#28](https://github.com/Dxvy/Echo/issues/28)) ([4d71ae5](https://github.com/Dxvy/Echo/commit/4d71ae5092a1d2a6a0d9a5f02bcbfe368fe66f42))
+
 ## [0.3.0](https://github.com/Dxvy/Echo/compare/v0.2.0...v0.3.0) (2026-12-09)
 
 
