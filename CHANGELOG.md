@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/Dxvy/Echo/compare/v1.0.0...v1.1.0) (2026-12-14)
+
+
+### Features
+
+* read the export ZIP without loading it in memory ([#33](https://github.com/Dxvy/Echo/issues/33)) ([332a60f](https://github.com/Dxvy/Echo/commit/332a60f4051782f5a19d3481cd6e39b3452f7144)), closes [#23](https://github.com/Dxvy/Echo/issues/23)
+
 ## [1.0.0](https://github.com/Dxvy/Echo/compare/v0.3.0...v1.0.0) (2026-12-14)
 
 
