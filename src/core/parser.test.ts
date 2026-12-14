@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import JSZip from 'jszip';
+import { buildVirtualZip, VirtualFile } from '../test/virtualZip.ts';
 import { compare } from './compare.ts';
 import { ExportParseError, MAX_EXPORT_BYTES, parseExport, type ParseErrorCode } from './parser.ts';
 
@@ -185,18 +186,60 @@ describe('parseExport errors', () => {
     );
   });
 
-  it('refuses an export too heavy to open on a phone, before reading it', async () => {
+  it('refuses a main list too heavy to hold in memory, before reading it', async () => {
     const error: unknown = await parseExport(fixtureZip('nominal'), { maxBytes: 100 }).catch(
       (e: unknown) => e,
     );
     expect(error).toBeInstanceOf(ExportParseError);
-    expect(error).toMatchObject({ code: 'TOO_LARGE', file: 'nominal.zip' });
+    expect(error).toMatchObject({ code: 'TOO_LARGE' });
+    expect((error as ExportParseError).file).toMatch(/followers_1\.json$/);
     expect((error as ExportParseError).bytes).toBeGreaterThan(100);
   });
 
-  it('accepts a normal export under the default 100 MB limit', async () => {
+  it('applies the limit to JSON files dropped directly', async () => {
+    const error = await parseExport(
+      [jsonFile('followers_1.json', [follower('ana')]), jsonFile('following.json', following())],
+      { maxBytes: 50 },
+    ).catch((e: unknown) => e);
+    expect(error).toMatchObject({ code: 'TOO_LARGE', file: 'followers_1.json' });
+  });
+
+  it('skips a secondary list too heavy to read', async () => {
+    const file = await makeZip({
+      'followers_1.json': JSON.stringify([follower('ana')]),
+      'following.json': JSON.stringify(following(followed('ana'))),
+      'close_friends.json': JSON.stringify({
+        relationships_close_friends: Array(50).fill(follower('bob')),
+      }),
+    });
+    const result = await parseExport(file, { maxBytes: 1000 });
+    expect(result.followers).toHaveLength(1);
+    expect(result.extras.closeFriends).toBeUndefined();
+  });
+
+  it('keeps the default limit at 100 MB per list file', () => {
     expect(MAX_EXPORT_BYTES).toBe(100 * 1024 * 1024);
-    await expect(parseExport(fixtureZip('nominal'))).resolves.toBeDefined();
+  });
+
+  it('parses a multi-GB "all your data" export without loading it', async () => {
+    const folder = 'instagram-user-2026-12-04/connections/followers_and_following/';
+    const source = buildVirtualZip([
+      { path: 'instagram-user-2026-12-04/media/posts/video.mp4', zeros: 3 * 1024 ** 3 },
+      {
+        path: `${folder}followers_1.json`,
+        content: JSON.stringify([follower('ana'), follower('bob')]),
+      },
+      { path: 'instagram-user-2026-12-04/media/reels/reel.mp4', zeros: 2 * 1024 ** 3 },
+      { path: `${folder}following.json`, content: JSON.stringify(following(followed('ana'))) },
+    ]);
+    const file = new VirtualFile(source, 'instagram-user-2026-12-04-abc.zip');
+    expect(file.size).toBeGreaterThan(5 * 1024 ** 3);
+
+    const result = await parseExport(file);
+    expect(result.followers.map((a) => a.username)).toEqual(['ana', 'bob']);
+    expect(result.following.map((a) => a.username)).toEqual(['ana']);
+    const read = source.reads.reduce((sum, [start, end]) => sum + end - start, 0);
+    expect(read).toBeLessThan(1024 ** 2);
   });
 
   it('rejects a file that is neither a ZIP nor JSON', async () => {

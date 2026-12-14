@@ -107,18 +107,19 @@ describe('ErrorScreen', () => {
     expect(screen.getByRole('dialog', { name: "Tutoriel d'export" })).toBeInTheDocument();
   });
 
-  it('explains an export too large, with its size', () => {
+  it('explains a list file too large, with its size', () => {
     renderError({
       code: 'TOO_LARGE',
       missing: [],
-      file: 'Downloads/instagram-all.zip',
-      bytes: 2_400_000_000,
+      file: 'connections/followers_and_following/followers_1.json',
+      bytes: 240_000_000,
     });
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Export trop volumineux' }),
+      screen.getByRole('heading', { level: 1, name: 'Liste trop volumineuse' }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/^« instagram-all\.zip » pèse 2.400 Mo/)).toBeInTheDocument();
-    expect(screen.getByText(/cochant seulement « Followers et following »/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/^« followers_1\.json » pèse 240 Mo une fois décompressé/),
+    ).toBeInTheDocument();
   });
 
   it('explains an analysis that took too long', () => {

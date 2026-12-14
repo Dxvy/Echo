@@ -74,7 +74,7 @@ audited with axe-core in every theme on each pull request.
 
 ## Tech stack
 
-React 19, TypeScript (strict), Vite, Tailwind CSS, JSZip in a Web Worker, Dexie (IndexedDB),
+React 19, TypeScript (strict), Vite, Tailwind CSS, a native streaming ZIP reader in a Web Worker, Dexie (IndexedDB),
 Zustand, TanStack Virtual, react-i18next, vite-plugin-pwa. Charts are home-made SVG.
 
 The business logic lives in `src/core` as pure, framework-free functions. The whole design is

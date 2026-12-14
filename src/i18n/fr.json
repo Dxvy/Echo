@@ -79,8 +79,8 @@
     },
     "reviewTutorial": "Revoir le tutoriel",
     "TOO_LARGE": {
-      "title": "Export trop volumineux",
-      "body": "« {{file}} » pèse {{size}} : c'est sans doute l'export de toutes tes données. Refais l'export en cochant seulement « Followers et following », format JSON : il ne pèse que quelques Mo."
+      "title": "Liste trop volumineuse",
+      "body": "« {{file}} » pèse {{size}} une fois décompressé : c'est trop pour l'analyser sur cet appareil. Vérifie que l'export vient bien d'Instagram, au format JSON."
     },
     "TIMEOUT": {
       "title": "L'analyse prend trop de temps",

@@ -62,6 +62,9 @@ sequenceDiagram
   UI->>UI: filters, sort, virtualized list, CSV
 ```
 
+- **ZIP reading** (`core/zip.ts`) reads only the central directory and the needed entries
+  through `Blob.slice` and the native `DecompressionStream`, so a multi-GB export never sits
+  in memory (see [ADR 0002](adr/0002-native-zip-reader.md)).
 - **Parsing** (`core/parser.ts`) finds the files by name anywhere in the ZIP, merges the
   `followers_N.json` files, reads usernames from `value`, then `title`, then the profile link,
   and reads the secondary lists by position because their labels are translated. Errors are
